@@ -132,10 +132,17 @@ export class SwitchConsole {
     let sentUser = false
     let sentEnable = false
     let changing = 0
-    for (let i = 0; i < 12; i++) {
+    let relogin = false
+    for (let i = 0; i < 16; i++) {
       const seen = await this.next()
       const tail = this.tail()
       if (seen === 'user') {
+        // An M4300 asks for a fresh login with the new password once the forced change is done.
+        if (changing && !relogin) {
+          relogin = true
+          changing = 0
+          sentUser = false
+        }
         if (sentUser)
           throw new ConsoleError(
             'The switch refused that login. Check the user name and password it has now.'
@@ -158,7 +165,7 @@ export class SwitchConsole {
         await this.send(newPassword)
       } else if (seen === 'pass') {
         // after `enable` it's the enable password, which is blank on a reset switch
-        await this.send(sentEnable ? '' : password)
+        await this.send(sentEnable ? '' : relogin ? newPassword : password)
       } else if (seen === 'yesno') {
         await this.send('n')
       } else if (tail.trimEnd().endsWith('#')) {

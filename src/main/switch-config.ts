@@ -138,7 +138,9 @@ function monitoringLines(
   const out: string[] = []
   const community = m.snmpCommunity.trim()
   if (community && !/^[\w.-]+$/.test(community)) {
-    notes.push('The SNMP community can only use letters, numbers, dot, dash and underscore. SNMP not set.')
+    notes.push(
+      'The SNMP community can only use letters, numbers, dot, dash and underscore. SNMP not set.'
+    )
   } else if (community && !crewCopy) {
     if (m.m4300Snmp || m4300) {
       out.push(`snmp-server community ${community}`)
@@ -149,7 +151,8 @@ function monitoringLines(
     }
   }
   const servers = logServerList(m)
-  const port = Number.isInteger(m.syslogPort) && m.syslogPort > 0 && m.syslogPort < 65536 ? m.syslogPort : 514
+  const port =
+    Number.isInteger(m.syslogPort) && m.syslogPort > 0 && m.syslogPort < 65536 ? m.syslogPort : 514
   for (const ip of servers) {
     if (isValidIpv4(ip)) out.push(`logging host ${ip} ipv4 ${port} 6`)
     else notes.push(`Logging server "${cliText(ip)}" isn't an IP address. Skipped.`)
@@ -223,9 +226,16 @@ export function generateSwitchConfig(
   for (const s of subnets) {
     if (s.vlan == null || s.vlan === '') continue
     const id = vlanOfSubnet(s.id)
-    if (id == null) notes.push(`Subnet "${cliText(s.name)}" has VLAN "${s.vlan}", which isn't 1-${MAX_VLAN}. Skipped.`)
-    else if (id === 1) continue // VLAN 1 exists already and can't be created or renamed
-    else if (vlanSubnets.some((x) => x.id === id)) notes.push(`VLAN ${id} is on more than one subnet. Using "${cliText(vlanSubnets.find((x) => x.id === id)!.s.name)}".`)
+    if (id == null)
+      notes.push(
+        `Subnet "${cliText(s.name)}" has VLAN "${s.vlan}", which isn't 1-${MAX_VLAN}. Skipped.`
+      )
+    else if (id === 1)
+      continue // VLAN 1 exists already and can't be created or renamed
+    else if (vlanSubnets.some((x) => x.id === id))
+      notes.push(
+        `VLAN ${id} is on more than one subnet. Using "${cliText(vlanSubnets.find((x) => x.id === id)!.s.name)}".`
+      )
     else vlanSubnets.push({ s, id })
   }
   vlanSubnets.sort((a, b) => a.id - b.id)
@@ -326,7 +336,9 @@ export function generateSwitchConfig(
     if (sub) {
       for (const ip of logServerList(opts.monitoring)) {
         if (ipInCidr(ip, sub.cidr) === false) {
-          notes.push(`Logging server ${ip} is outside ${cliText(sub.name)} (${sub.cidr}), so the switch needs a route to reach it.`)
+          notes.push(
+            `Logging server ${ip} is outside ${cliText(sub.name)} (${sub.cidr}), so the switch needs a route to reach it.`
+          )
         }
       }
     }
@@ -337,7 +349,8 @@ export function generateSwitchConfig(
       mgmt = `ip management vlan ${vlanId} ${device.managementIp} ${maskFromCidr(sub.cidr)}`
     }
   }
-  const wantsMonitoring = !!opts.monitoring?.snmpCommunity.trim() || logServerList(opts.monitoring).length > 0
+  const wantsMonitoring =
+    !!opts.monitoring?.snmpCommunity.trim() || logServerList(opts.monitoring).length > 0
   if (wantsMonitoring && !device.managementIp) {
     notes.push('No management IP, so the monitoring server has no address to poll this switch at.')
   }
@@ -363,5 +376,9 @@ export function generateSwitchConfig(
     if (content === undefined) return line // unknown token: leave as-is
     return content ? content + '\n' : ''
   })
-  return notes.map((n) => `! CHECK: ${n}\n`).join('') + config
+  // M4300 firmware 12 has no `ntp` command (hardware-tested on an M4300-28G-PoE+, 12.0.19.21).
+  const out = isM4300(device)
+    ? config.replace(/^ntp broadcast client$/m, 'sntp client mode broadcast')
+    : config
+  return notes.map((n) => `! CHECK: ${n}\n`).join('') + out
 }

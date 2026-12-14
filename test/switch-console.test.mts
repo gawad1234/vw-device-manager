@@ -8,13 +8,16 @@ import {
 } from '../src/shared/switch-console.ts'
 
 /** A tiny FASTPATH console: echoes, logs in admin/pw, tracks modes, rejects "bogus". */
-function fakeSwitch(opts: { password?: string; morePage?: boolean; forceChange?: boolean } = {}): {
+function fakeSwitch(
+  opts: { password?: string; morePage?: boolean; forceChange?: boolean; relogin?: boolean } = {}
+): {
   con: SwitchConsole
   typed: string[]
   mode: () => string
 } {
   let state: 'user' | 'pass' | 'newpass' | 'confirm' | 'exec' | 'priv' | 'config' = 'user'
   let newPw = ''
+  let current = opts.password ?? ''
   let user = ''
   let line = ''
   const typed: string[] = []
@@ -53,16 +56,22 @@ function fakeSwitch(opts: { password?: string; morePage?: boolean; forceChange?:
         }
       } else if (state === 'pass')
         state =
-          user === 'admin' && cmd === (opts.password ?? '')
-            ? opts.forceChange
+          user === 'admin' && cmd === current
+            ? opts.forceChange && current === (opts.password ?? '')
               ? 'newpass'
               : 'exec'
             : 'user'
       else if (state === 'newpass') {
         newPw = cmd
         state = 'confirm'
-      } else if (state === 'confirm') state = cmd === newPw ? 'exec' : 'newpass'
-      else if (cmd === 'enable' && state === 'exec') state = 'priv'
+      } else if (state === 'confirm') {
+        if (cmd !== newPw) state = 'newpass'
+        else if (opts.relogin) {
+          // M4300: "Log in again using the new password." then back to User:
+          current = newPw
+          state = 'user'
+        } else state = 'exec'
+      } else if (cmd === 'enable' && state === 'exec') state = 'priv'
       else if (cmd === 'configure') state = 'config'
       else if (cmd === 'exit' && state === 'config') state = 'priv'
       else if (cmd === 'bogus') reply = "% Invalid input detected at '^' marker.\r\n"
@@ -145,6 +154,13 @@ test('answers the forced password change on a reset switch', async () => {
   await sw.con.login('admin', '', 'LongEnough1')
   assert.equal(sw.mode(), 'priv')
   assert.deepEqual(sw.typed.slice(3, 6), ['LongEnough1', 'LongEnough1', 'enable'])
+})
+
+test('M4300: logs in again with the new password after the forced change', async () => {
+  const sw = fakeSwitch({ forceChange: true, relogin: true })
+  await sw.con.login('admin', '', 'LongEnough1')
+  assert.equal(sw.mode(), 'priv')
+  assert.deepEqual(sw.typed.slice(3, 7), ['LongEnough1', 'LongEnough1', 'admin', 'LongEnough1'])
 })
 
 test('M4350 password rules', () => {
