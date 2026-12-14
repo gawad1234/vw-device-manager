@@ -100,7 +100,10 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
         try {
           for (;;) {
             const { value, done } = await r.read()
-            if (done) break
+            if (done) {
+              readError = readError || 'The serial port closed.'
+              break
+            }
             const text = dec.decode(value, { stream: true })
             con.feed(text)
             setLog((l) => (l + text).slice(-20000))
