@@ -5,6 +5,7 @@ import Field, { withFix } from './Field'
 import PortsSection from './PortsSection'
 import DeviceConnections from './DeviceConnections'
 import CategoryInput from './CategoryInput'
+import SwitchConsoleModal from './SwitchConsoleModal'
 
 const EMPTY_FORM: DeviceInput = {
   name: '',
@@ -59,6 +60,7 @@ function DeviceModal({
   /** a switch-IP conflict from the main process, shown under the field it names */
   const [ipError, setIpError] = useState<{ field: 'mgmt' | 'oob'; message: string } | null>(null)
   const modal = useRef<ModalControl>(null)
+  const [usb, setUsb] = useState(false)
   const [warnings, setWarnings] = useState<DeviceWarning[]>([])
   const [saving, setSaving] = useState(false)
   const [tab, setTab] = useState<'details' | 'ports' | 'connections'>('details')
@@ -179,6 +181,16 @@ function DeviceModal({
       {device && (
         <button type="button" className="btn btn-danger" onClick={handleDelete}>
           Delete…
+        </button>
+      )}
+      {device?.isSwitch && (
+        <button
+          type="button"
+          className="btn"
+          title="Type this switch's generated config into it through its USB console"
+          onClick={() => setUsb(true)}
+        >
+          Program over USB…
         </button>
       )}
       <span className="footer-spacer" />
@@ -342,6 +354,9 @@ function DeviceModal({
           <p className="muted modal-section">Create the device first, then add its ports here.</p>
         )}
       </div>
+      {usb && device && (
+        <SwitchConsoleModal deviceId={device.id} name={device.name} onClose={() => setUsb(false)} />
+      )}
     </Modal>
   )
 }

@@ -12,6 +12,7 @@ import type { TableStyle } from '../shared/table-style'
 import type { PaperworkHeader } from '../shared/paperwork-header'
 import type { ChecklistStep } from '../shared/checklist'
 import { generateVlanScript } from './vlan-script'
+import { generateSwitchConfig } from './switch-config'
 import vlanManagerPs1 from '../../host-tools/VlanManager.ps1?raw'
 import applyVlanConfigPs1 from '../../host-tools/Apply-VlanConfig.ps1?raw'
 import { printCaseLabels, printCasesLabels } from './caselabels'
@@ -461,6 +462,12 @@ export function registerIpcHandlers(): void {
   handle('tableStyle:set', (_e, style: TableStyle) => library.setTableStyle(style))
   handle('switchConfig:get', () => library.getSwitchConfig())
   handle('switchConfig:set', (_e, input: SwitchConfigSettings) => library.setSwitchConfig(input))
+  // The full config (with the admin login) for typing into a switch's USB console.
+  handle('switchConfig:generate', (_e, deviceId: number) => {
+    const d = repo.getDeviceById(deviceId)
+    if (!d?.isSwitch) throw new Error('Not a switch.')
+    return generateSwitchConfig(d, repo.listSubnets(), library.getSwitchConfig())
+  })
 
   // Host VLAN configs → PowerShell script generation (Configs tab).
   handle('configs:list', () => repo.listHostConfigs())

@@ -1,0 +1,196 @@
+// Types a generated switch config into a NETGEAR (FASTPATH) console, line by line,
+// waiting for the prompt after each one. Pure: the caller wires `write` to a serial
+// port and passes everything the switch sends to `feed`, so tests can play the switch.
+
+/** The config's commands in order: comments (`!`, incl. `! CHECK:` notes) and blank lines dropped. */
+export function consoleCommands(config: string): string[] {
+  return config
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('!'))
+}
+
+/** The config's `! CHECK:` notes, to show before programming. */
+export function configChecks(config: string): string[] {
+  return config
+    .split(/\r?\n/)
+    .filter((l) => l.startsWith('! CHECK: '))
+    .map((l) => l.slice(9))
+}
+
+// Prompts look like "(M4350-24X4V) >", "(M4350-24X4V) #", "(M4350-24X4V) (Config)#".
+const CLI_PROMPT = /[#>]\s*$/
+const USER_PROMPT = /(user|username|login)\s*:\s*$/i
+const PASS_PROMPT = /password\s*:\s*$/i
+const NEW_PASS = /(new|change).*password/i
+const YES_NO = /\(y\/n\)\s*\??\s*$/i
+const MORE = /--more--|more:/i
+// FASTPATH errors: "% Invalid input detected at '^' marker.", "Error! ...", "ERROR: ...",
+// "Command not found / Incomplete command. Use ? to list commands."
+const ERROR = /^\s*(%|error\b)|command not found|incomplete command|invalid input/im
+
+type Seen = 'cli' | 'user' | 'pass' | 'newpass' | 'yesno' | 'more'
+
+export class ConsoleError extends Error {}
+
+export class SwitchConsole {
+  private buf = ''
+  private wake: (() => void) | null = null
+  /** everything the switch sent, for the on-screen log */
+  transcript = ''
+
+  private write: (text: string) => Promise<void>
+  private timeoutMs: number
+
+  constructor(write: (text: string) => Promise<void>, timeoutMs = 10000) {
+    this.write = write
+    this.timeoutMs = timeoutMs
+  }
+
+  feed(text: string): void {
+    this.buf += text
+    this.transcript += text
+    this.wake?.()
+  }
+
+  /** The line the cursor is on (where a prompt sits). */
+  private tail(): string {
+    return this.buf.slice(this.buf.lastIndexOf('\n') + 1).replace(/\r/g, '')
+  }
+
+  private classify(): Seen | null {
+    const t = this.tail()
+    if (MORE.test(t)) return 'more'
+    if (YES_NO.test(t)) return 'yesno'
+    if (USER_PROMPT.test(t)) return 'user'
+    if (PASS_PROMPT.test(t)) return NEW_PASS.test(t) ? 'newpass' : 'pass'
+    // Only after a newline, so the echo of a typed command ending in > or # isn't taken as the prompt.
+    if (this.buf.includes('\n') && CLI_PROMPT.test(t)) return 'cli'
+    return null
+  }
+
+  /** Wait for a prompt; `--More--` pages are skipped. Rejects after the timeout. */
+  private async next(timeoutMs = this.timeoutMs): Promise<Seen> {
+    const deadline = Date.now() + timeoutMs
+    for (;;) {
+      const seen = this.classify()
+      if (seen === 'more') {
+        this.buf = this.buf.slice(0, this.buf.lastIndexOf('\n') + 1)
+        await this.write(' ')
+        continue
+      }
+      // Let the rest of a burst arrive: a prompt is the last thing the switch sends.
+      if (seen) {
+        const before = this.buf.length
+        await this.sleep(60)
+        if (this.buf.length === before) return seen
+        continue
+      }
+      const left = deadline - Date.now()
+      if (left <= 0)
+        throw new ConsoleError(
+          'The switch stopped answering. Check the cable and that nothing else has the port open.'
+        )
+      await new Promise<void>((resolve) => {
+        const t = setTimeout(resolve, left)
+        this.wake = () => {
+          clearTimeout(t)
+          resolve()
+        }
+      })
+      this.wake = null
+    }
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((r) => setTimeout(r, ms))
+  }
+
+  private async send(text: string): Promise<void> {
+    this.buf = ''
+    await this.write(text + '\r')
+  }
+
+  /** Log in and reach privileged mode (`#`). `password` is the switch's CURRENT login. */
+  async login(user: string, password: string): Promise<void> {
+    await this.send('')
+    let sentUser = false
+    let sentEnable = false
+    for (let i = 0; i < 8; i++) {
+      const seen = await this.next()
+      const tail = this.tail()
+      if (seen === 'user') {
+        if (sentUser)
+          throw new ConsoleError(
+            'The switch refused that login. Check the user name and password it has now.'
+          )
+        sentUser = true
+        await this.send(user)
+      } else if (seen === 'pass') {
+        // after `enable` it's the enable password, which is blank on a reset switch
+        await this.send(sentEnable ? '' : password)
+      } else if (seen === 'newpass') {
+        throw new ConsoleError(
+          'The switch wants a new password set first. Log in once with a terminal app, set it, then use it here.'
+        )
+      } else if (seen === 'yesno') {
+        await this.send('n')
+      } else if (tail.trimEnd().endsWith('#')) {
+        if (/\((config|vlan|interface|lag|class|policy)/i.test(tail)) {
+          throw new ConsoleError(
+            `The switch is in the middle of a config mode (${tail.trim()}). Type "exit" until the prompt ends in "#", or unplug and replug the cable.`
+          )
+        }
+        return
+      } else if (sentEnable) {
+        throw new ConsoleError('"enable" was refused. The switch may have an enable password set.')
+      } else {
+        sentEnable = true
+        await this.send('enable')
+      }
+    }
+    throw new ConsoleError('Could not log in: no prompt the app recognizes.')
+  }
+
+  /** Type each command; stops at the first one the switch rejects unless `keepGoing`.
+   *  Returns the rejected lines (1-based line numbers into `commands`). */
+  async run(
+    commands: string[],
+    opts: { keepGoing?: boolean; onLine?: (done: number) => void; stopped?: () => boolean } = {}
+  ): Promise<{ line: number; command: string; reply: string }[]> {
+    const errors: { line: number; command: string; reply: string }[] = []
+    for (let i = 0; i < commands.length; i++) {
+      if (opts.stopped?.()) throw new ConsoleError(`Stopped after line ${i} of ${commands.length}.`)
+      await this.send(commands[i])
+      const seen = await this.next()
+      if (seen !== 'cli') {
+        throw new ConsoleError(
+          `Line ${i + 1} ("${commands[i]}") made the switch ask something the app won't answer for you: ${this.tail().trim()}`
+        )
+      }
+      // The reply is what came between the echoed command and the next prompt.
+      const reply = this.buf
+        .slice(this.buf.indexOf('\n') + 1, this.buf.lastIndexOf('\n') + 1)
+        .trim()
+      if (ERROR.test(reply)) {
+        errors.push({ line: i + 1, command: commands[i], reply })
+        if (!opts.keepGoing) return errors
+      }
+      opts.onLine?.(i + 1)
+    }
+    return errors
+  }
+
+  /** `write memory`, answering its "are you sure (y/n)". */
+  async save(): Promise<void> {
+    await this.send('write memory')
+    let seen = await this.next(60000)
+    if (seen === 'yesno') {
+      await this.send('y')
+      seen = await this.next(60000)
+    }
+    const reply = this.buf.trim()
+    if (seen !== 'cli' || ERROR.test(reply))
+      throw new ConsoleError(`Saving failed: ${reply || this.tail()}`)
+  }
+}
