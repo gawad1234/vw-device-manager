@@ -9,6 +9,10 @@ export function crossedMarkers(markers: SongMarker[], prev: number, now: number)
   return markers.filter((m) => m.t > prev && m.t <= now)
 }
 
+/** The flags that are console cues (not notes): the only ones fired or compared with the console. */
+export const cueFlags = (markers: SongMarker[]): SongMarker[] =>
+  markers.filter((m) => m.kind !== 'note')
+
 /** "22.50" and "22.5" are the same Eos cue. */
 export const cueKey = (cue: string): string => {
   const n = Number(cue)
@@ -90,7 +94,7 @@ export type CueStatus = 'On console' | 'New here' | 'Not on console' | 'Created 
 
 /** How a flag compares with the console; '' while not connected (`onConsole` null). */
 export function cueStatus(m: SongMarker, onConsole: Set<string> | null): CueStatus {
-  if (!onConsole) return ''
+  if (!onConsole || m.kind === 'note') return ''
   const there = onConsole.has(cueKey(m.cue))
   if (m.created) return there ? 'Created · empty' : 'New here'
   return there ? 'On console' : 'Not on console'

@@ -2,13 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   crossedMarkers,
+  cueFlags,
   importConsoleCues,
   cueStatus,
   scenePlan,
   syncFromConsole
 } from '../src/shared/song-cues.ts'
 import { songSpan } from '../src/shared/timecode.ts'
-import type { SongMarker } from '../src/shared/types.ts'
+import type { EosCue, SongMarker } from '../src/shared/types.ts'
 
 const m = (cue: string, t: number, created = false): SongMarker => ({ cue, label: '', t, created })
 
@@ -127,4 +128,16 @@ test('the first flagged console cue gets the song title as its scene, never over
   assert.deepEqual(scenePlan(ms, [c('2', 'Song A')], 'Song A'), []) // already done
   assert.deepEqual(scenePlan(ms, [c('2')], '  '), [])
   assert.deepEqual(scenePlan([], [c('2')], 'Song A'), [])
+})
+
+test('note flags never fire, never show a console status, never get the song scene', () => {
+  const note: SongMarker = { cue: 'note-a', label: 'chorus', t: 5, kind: 'note' }
+  const flags = [m('1', 2), note, m('2', 8)]
+  assert.deepEqual(
+    crossedMarkers(cueFlags(flags), 0, 10).map((x) => x.cue),
+    ['1', '2']
+  )
+  assert.equal(cueStatus(note, new Set(['note-a'])), '')
+  const cues: EosCue[] = [{ list: 1, cue: '2', label: '', timecode: null, uid: 'u', scene: '' }]
+  assert.deepEqual(scenePlan([note, m('2', 8)], cues, 'Song'), [{ cue: '2', scene: 'Song' }])
 })

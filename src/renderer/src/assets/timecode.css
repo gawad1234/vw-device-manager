@@ -104,6 +104,16 @@
 .tc-panel {
   padding: 16px 18px;
 }
+/* #2: waveform + transport stay in view while a long cue table scrolls under them.
+   .app-main pads 28px, so top: -28px sticks the panel flush with the window top.
+   Not on short windows, where it would cover most of the page. */
+@media (min-height: 640px) {
+  .tc-wave-panel {
+    position: sticky;
+    top: -28px;
+    z-index: 3;
+  }
+}
 .tc-song-fields {
   display: flex;
   flex-wrap: wrap;
@@ -180,6 +190,19 @@
 .tc-flag.is-orphan {
   --flag: var(--ev-c-text-2);
 }
+/* notes: amber, dashed, text lower down so they don't cover cue numbers */
+.tc-flag.is-note {
+  --flag: var(--warn-ink);
+  border-left-style: dashed;
+}
+.tc-flag.is-note span {
+  top: 24px;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
 .tc-flag span {
   position: absolute;
   top: 4px;
@@ -248,6 +271,29 @@
   font-size: 24px;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+/* typable timecodes (transport clock, cue-table cells): read as plain text until focused */
+.tc-go,
+.tc-cell {
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+}
+.tc-go {
+  width: 11.5ch;
+  padding: 0 4px;
+}
+.tc-cell {
+  padding: 2px 6px;
+  font-size: inherit;
+}
+.tc-go:hover:not(:focus),
+.tc-cell:hover:not(:focus) {
+  border-color: var(--line);
+}
+.tc-go:focus,
+.tc-cell:focus {
+  background: var(--surface-1);
 }
 .tc-spacer {
   flex: 1;

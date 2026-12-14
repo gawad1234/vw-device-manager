@@ -5,6 +5,7 @@ import {
   framesToTc,
   nextCueNumber,
   songTc,
+  songTimeAt,
   tcToFrames
 } from '../src/shared/timecode.ts'
 
@@ -50,4 +51,16 @@ test('next cue number fits between neighbours', () => {
   assert.equal(nextCueNumber(22.5, null), 23)
   assert.equal(nextCueNumber(null, null), 1)
   assert.equal(nextCueNumber(22.5, 23), 22.75)
+})
+
+test('typed timecode → seconds into the song', () => {
+  const off = 3600 * 30 // song starts at 01:00:00:00
+  assert.equal(songTimeAt('01:00:10:15', off, 30, 60), 10.5)
+  assert.equal(songTimeAt('01:00:00:00', off, 30, 60), 0)
+  assert.equal(songTimeAt('01:01:00:00', off, 30, 60), 60) // the very end still fits
+  assert.equal(songTimeAt('00:59:59:29', off, 30, 60), 'outside')
+  assert.equal(songTimeAt('01:01:00:01', off, 30, 60), 'outside')
+  assert.equal(songTimeAt('05:00:00:00', off, 30, 0), 4 * 3600) // length not known yet
+  assert.equal(songTimeAt('01:00:00:30', off, 30, 60), 'bad') // frame field >= fps
+  assert.equal(songTimeAt('1:00', off, 30, 60), 'bad')
 })

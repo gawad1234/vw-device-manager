@@ -241,6 +241,8 @@ function App(): React.JSX.Element {
   // (e.g. a change refused while viewing a shared show).
   const [notice, setNotice] = useState<string | null>(null)
   const [tcPlaying, setTcPlaying] = useState(false)
+  const [tcVisited, setTcVisited] = useState(false)
+  if (tab === 'timecode' && !tcVisited) setTcVisited(true) // set while rendering: no extra effect pass
 
   // Only the newest load may land: a slow read of a host you just left mustn't
   // put its rows on screen for the local project.
@@ -442,8 +444,9 @@ function App(): React.JSX.Element {
               onChanged={refresh}
             />
           )}
-          {/* stays mounted (hidden) while playing so leaving the tab doesn't stop the show */}
-          {!loading && (tab === 'timecode' || tcPlaying) && (
+          {/* stays mounted (hidden) once visited, so leaving the tab neither stops the show nor
+              loses the song, zoom and undo history */}
+          {!loading && (tab === 'timecode' || tcPlaying || tcVisited) && (
             <div style={{ display: tab === 'timecode' ? 'contents' : 'none' }}>
               <TimecodePage key={project?.path} onPlayingChange={setTcPlaying} />
             </div>

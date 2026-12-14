@@ -5,11 +5,13 @@ import {
   nextCueNumber,
   songSpan,
   songTc,
+  songTimeAt,
   tcToFrames,
   type Fps
 } from '../../../shared/timecode'
 import {
   crossedMarkers,
+  cueFlags,
   cueKey,
   cueStatus,
   importConsoleCues,
@@ -55,6 +57,9 @@ function TimecodePage({
   const [armed, setArmed] = useState(false)
   const [drag, setDrag] = useState<{ i: number; t: number } | null>(null)
   const [startInput, setStartInput] = useState<string | null>(null)
+  const [goInput, setGoInput] = useState<string | null>(null) // typed into the transport clock
+  const [flagTc, setFlagTc] = useState<{ cue: string; text: string } | null>(null) // a row's Timecode cell
+  const [sceneEdit, setSceneEdit] = useState<{ cue: string; text: string } | null>(null) // a row's Scene cell
   const [newCue, setNewCue] = useState<string | null>(null)
   const [newTc, setNewTc] = useState<string | null>(null)
   const [newLabel, setNewLabel] = useState('')
@@ -69,6 +74,7 @@ function TimecodePage({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const waveRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const zoomAnchor = useRef<{ f: number; x: number } | null>(null) // f = fraction of song, x = px in view
   const prevT = useRef(0)
   // the latest songs, so a save after an await starts from the current song, not a stale copy
   const songsRef = useRef(songs)
@@ -93,7 +99,11 @@ function TimecodePage({
   const consoleCues = connected && cueState?.key === cueKeyNow ? cueState.cues : null
   useEffect(() => {
     songsRef.current = songs
-    fireRef.current = { markers, list: song?.cueList ?? 1, live: armed && connected }
+    fireRef.current = {
+      markers: cueFlags(markers),
+      list: song?.cueList ?? 1,
+      live: armed && connected
+    }
   })
 
   useEffect(() => {
@@ -128,7 +138,7 @@ function TimecodePage({
     const a = audioRef.current
     if (!a || !audioUrl) return
     if (a.paused) {
-      prevT.current = a.currentTime || -0.001 // from 0: just below it, so a flag at 0 fires
+      prevT.current = a.currentTime - 0.001 // just below it, so a flag right at the playhead fires
       a.play().catch((e) => setError(errText(e)))
       setPlaying(true)
     } else {
@@ -237,9 +247,34 @@ function TimecodePage({
   useEffect(() => {
     const el = waveRef.current
     if (!el) return
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    // Debounced: a pinch resizes on every step and each width re-reads every sample for the
+    // peaks; the canvas just stretches meanwhile. Width 0 = hidden on another tab: keep the last.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const ro = new ResizeObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => el.clientWidth && setWidth(el.clientWidth), 150)
+    })
     ro.observe(el)
-    return () => ro.disconnect()
+    return () => {
+      ro.disconnect()
+      clearTimeout(timer)
+    }
+  }, [hasSong])
+
+  // Trackpad pinch (Chromium sends it as Ctrl+wheel) zooms around the pointer. Native listener:
+  // React's onWheel is passive, so it couldn't stop the default.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent): void => {
+      if (!e.ctrlKey) return
+      e.preventDefault()
+      const x = e.clientX - el.getBoundingClientRect().left
+      zoomAnchor.current = { f: (el.scrollLeft + x) / el.scrollWidth, x }
+      setZoom((z) => Math.min(16, Math.max(1, z * Math.exp(-e.deltaY * 0.01))))
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
   }, [hasSong])
 
   // Min/max of the first channel per pixel column.
@@ -289,10 +324,12 @@ function TimecodePage({
     }
   }, [t, buffer, width, dur])
 
-  // Zoom keeps the playhead in the middle of the view.
+  // Zoom keeps the pinched point under the pointer, else the playhead in the middle of the view.
   useEffect(() => {
     const el = scrollRef.current
-    if (el && dur) el.scrollLeft = (t / dur) * el.scrollWidth - el.clientWidth / 2
+    const a = zoomAnchor.current ?? { f: dur ? t / dur : 0, x: el ? el.clientWidth / 2 : 0 }
+    zoomAnchor.current = null
+    if (el && dur) el.scrollLeft = a.f * el.scrollWidth - a.x
   }, [zoom])
 
   // Playing while zoomed: turn the page when the playhead runs off the right edge.
@@ -361,10 +398,15 @@ function TimecodePage({
     if (m.t <= t) lastIdx = i
   })
   const nextMarker = sorted[lastIdx + 1]
+  // default number fits between the cues around the playhead (notes don't count)
   const num = (m?: SongMarker): number | null => (m && Number.isFinite(+m.cue) ? +m.cue : null)
-  const defaultCue = String(nextCueNumber(num(sorted[lastIdx]), num(nextMarker)))
+  const cuesOnly = cueFlags(sorted)
+  const defaultCue = String(
+    nextCueNumber(num(cuesOnly.findLast((m) => m.t <= t)), num(cuesOnly.find((m) => m.t > t)))
+  )
   const tcNow = song ? songTc(song.offsetFrames, t, fps) : framesToTc(0, fps)
   const onConsole = consoleCues ? new Set(consoleCues.map((c) => cueKey(c.cue))) : null
+  const consoleCue = new Map((consoleCues ?? []).map((c) => [cueKey(c.cue), c]))
 
   // Sync from console: pull the whole list now, add/relabel flags, list cues with no timecode.
   const syncShown = sync && sync.key === cueKeyNow ? sync : null
@@ -402,18 +444,47 @@ function TimecodePage({
     setSync({ ...sync, unplaced: sync.unplaced.filter((u) => u !== c) })
   }
 
+  /** Seconds into this song of a typed timecode, or null after showing why it doesn't fit. */
+  function typedTime(tc: string): number | null {
+    if (!song) return null
+    const at = songTimeAt(tc, song.offsetFrames, fps, dur)
+    if (at === 'bad') setError(`“${tc}” isn’t a timecode. Use HH:MM:SS:FF.`)
+    else if (at === 'outside')
+      setError(`That timecode is outside this song (${framesToTc(song.offsetFrames, fps)} on).`)
+    return typeof at === 'number' ? at : null
+  }
+
+  function goTo(): void {
+    if (goInput == null) return
+    const at = typedTime(goInput)
+    if (at == null) return
+    setError('')
+    setGoInput(null)
+    seek(at)
+  }
+
+  /** False when the typed timecode doesn't fit (the error is shown). */
+  function saveFlagTc(): boolean {
+    if (!flagTc) return true
+    const at = typedTime(flagTc.text)
+    if (at == null) return false
+    setError('')
+    setFlagTc(null)
+    // same as dragging the flag there: undo + console update
+    dropMarker(
+      sorted.findIndex((m) => m.cue === flagTc.cue),
+      at
+    )
+    return true
+  }
+
   async function createCue(e: React.FormEvent): Promise<void> {
     e.preventDefault()
     if (!song) return
     const cue = (newCue ?? defaultCue).trim()
-    const frames = tcToFrames(newTc ?? tcNow, fps)
     if (!(Number(cue) > 0)) return setError(`“${cue}” isn’t a cue number.`)
-    if (frames == null) return setError('That isn’t a timecode. Use HH:MM:SS:FF.')
-    const at = (frames - song.offsetFrames) / fps
-    if (at < 0 || (dur && at > dur))
-      return setError(
-        `That timecode is outside this song (${framesToTc(song.offsetFrames, fps)} on).`
-      )
+    const at = typedTime(newTc ?? tcNow)
+    if (at == null) return
     if (markers.some((m) => cueKey(m.cue) === cueKey(cue)))
       return setError(`Cue ${cue} already has a flag in this song.`)
     // never let "Create" overwrite a cue that already exists or belongs to another song
@@ -445,11 +516,16 @@ function TimecodePage({
       // Sync from console copies console labels onto flags, so the name must reach the console too.
       if (label) await window.api.eos.setLabel(song.cueList, cue, label)
       // Read the list back: the console sends no errors, so this is the only proof the timecode stuck.
-      const back = (await window.api.eos.cues(song.cueList)).find((c) => cueKey(c.cue) === cueKey(cue))
+      const back = (await window.api.eos.cues(song.cueList)).find(
+        (c) => cueKey(c.cue) === cueKey(cue)
+      )
       refreshCues()
-      if (!back) setError(`The flag is placed, but cue ${cue} isn’t on the console’s list ${song.cueList}.`)
+      if (!back)
+        setError(`The flag is placed, but cue ${cue} isn’t on the console’s list ${song.cueList}.`)
       else if (!back.timecode)
-        setError(`Cue ${cue} is on the console, but its timecode (${tc}) didn’t take. Drag its flag to resend it.`)
+        setError(
+          `Cue ${cue} is on the console, but its timecode (${tc}) didn’t take. Drag its flag to resend it.`
+        )
     } catch (err) {
       setError(`The flag is placed, but the console didn’t make cue ${cue}: ${errText(err)}`)
     }
@@ -516,6 +592,31 @@ function TimecodePage({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  /** Writes a row's typed Scene to the console's cue, then reads the list back to show it. */
+  function saveScene(): void {
+    if (!song || !sceneEdit) return
+    const { cue, text } = sceneEdit
+    setSceneEdit(null)
+    if (text.trim() === (consoleCue.get(cueKey(cue))?.scene ?? '')) return
+    window.api.eos
+      .setScene(song.cueList, cue, text.trim())
+      .then(refreshCues)
+      .catch((e) => setError(`Couldn’t set the scene on cue ${cue}: ${errText(e)}`))
+  }
+
+  function addNote(): void {
+    if (!song) return
+    const label = newLabel.trim()
+    if (!label) return setError('Type the note in Name first.')
+    const at = typedTime(newTc ?? tcNow)
+    if (at == null) return
+    setError('')
+    setNewTc(null)
+    setNewLabel('')
+    const note: SongMarker = { cue: `note-${crypto.randomUUID()}`, label, t: at, kind: 'note' }
+    saveSong({ ...song, markers: [...markers, note] })
+  }
 
   function removeMarker(m: SongMarker): void {
     if (song) saveSong({ ...song, markers: song.markers.filter((x) => x !== m) })
@@ -664,7 +765,7 @@ function TimecodePage({
               </span>
               <span className="tc-song-row muted tc-small">
                 <span className="mono">{framesToTc(s.offsetFrames, fps)}</span>
-                <span>{s.markers.length} cues</span>
+                <span>{cueFlags(s.markers).length} cues</span>
               </span>
             </button>
           ))}
@@ -732,7 +833,7 @@ function TimecodePage({
               </p>
             </div>
 
-            <div className="panel tc-panel">
+            <div className="panel tc-panel tc-wave-panel">
               <div ref={scrollRef} className="tc-scroll">
                 <div className="tc-ruler" style={{ width: `${zoom * 100}%` }}>
                   {ticks.map((s) => (
@@ -766,12 +867,15 @@ function TimecodePage({
                   <canvas ref={canvasRef} className="tc-canvas" aria-hidden="true" />
                   {sorted.map((m, i) => {
                     const st = cueStatus(m, onConsole)
+                    const note = m.kind === 'note'
                     const cls =
+                      (note ? ' is-note' : '') +
                       (st === 'Not on console'
                         ? ' is-orphan'
                         : i === lastIdx
                           ? ' is-current'
-                          : '') + (drag?.i === i ? ' is-dragging' : '')
+                          : '') +
+                      (drag?.i === i ? ' is-dragging' : '')
                     return (
                       <div
                         key={`${m.cue}-${i}`}
@@ -780,7 +884,7 @@ function TimecodePage({
                       >
                         <span
                           className="mono"
-                          title={`Cue ${m.cue}${m.label ? ` · ${m.label}` : ''} — drag to move`}
+                          title={`${note ? 'Note' : `Cue ${m.cue}`}${m.label ? ` · ${m.label}` : ''} — drag to move`}
                           onPointerDown={(e) => {
                             e.stopPropagation()
                             e.currentTarget.setPointerCapture(e.pointerId)
@@ -796,7 +900,7 @@ function TimecodePage({
                             setDrag(null)
                           }}
                         >
-                          {m.cue}
+                          {note ? m.label : m.cue}
                         </span>
                         {drag?.i === i && (
                           <div className="mono tc-flag-tc" aria-live="polite">
@@ -856,7 +960,19 @@ function TimecodePage({
                 </div>
                 <div className="tc-clock">
                   <span className="mono muted">{mmssd(t)}</span>
-                  <span className="mono tc-big">{tcNow}</span>
+                  <input
+                    className="mono tc-big tc-go"
+                    aria-label="Go to timecode"
+                    title="Type a timecode and press Enter to move the playhead there"
+                    value={goInput ?? tcNow}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setGoInput(e.target.value)}
+                    onBlur={() => setGoInput(null)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') goTo()
+                      else if (e.key === 'Escape') setGoInput(null)
+                    }}
+                  />
                 </div>
                 <div className="tc-zoom" role="group" aria-label="Waveform zoom">
                   <button
@@ -865,12 +981,12 @@ function TimecodePage({
                     aria-label="Zoom out"
                     title="Zoom out"
                     disabled={zoom <= 1}
-                    onClick={() => setZoom(zoom / 2)}
+                    onClick={() => setZoom(2 ** (Math.ceil(Math.log2(zoom) - 1e-9) - 1))}
                   >
                     −
                   </button>
                   <span className="mono muted tc-small" aria-live="polite">
-                    {zoom}×
+                    {+zoom.toFixed(1)}×
                   </span>
                   <button
                     className="btn btn-small"
@@ -878,7 +994,7 @@ function TimecodePage({
                     aria-label="Zoom in"
                     title="Zoom in to pull flags that are close together apart"
                     disabled={zoom >= 16}
-                    onClick={() => setZoom(zoom * 2)}
+                    onClick={() => setZoom(2 ** (Math.floor(Math.log2(zoom) + 1e-9) + 1))}
                   >
                     +
                   </button>
@@ -888,7 +1004,9 @@ function TimecodePage({
                   Next:{' '}
                   <span className="mono tc-next">
                     {nextMarker
-                      ? `Cue ${nextMarker.cue}${nextMarker.label ? ` · ${nextMarker.label}` : ''}`
+                      ? nextMarker.kind === 'note'
+                        ? `Note · ${nextMarker.label}`
+                        : `Cue ${nextMarker.cue}${nextMarker.label ? ` · ${nextMarker.label}` : ''}`
                       : 'none'}
                   </span>
                 </span>
@@ -950,9 +1068,19 @@ function TimecodePage({
                 <button className="btn btn-primary btn-small" type="submit">
                   + Create cue
                 </button>
+                <button
+                  className="btn btn-small"
+                  type="button"
+                  title="A flag with this Name as its text, for you only: never fired or sent to the console"
+                  onClick={addNote}
+                >
+                  + Add note
+                </button>
                 <span className="muted tc-small tc-new-help">
-                  Makes an empty cue (no levels) on the console with this name and timecode, and puts its flag here. Defaults to
-                  the playhead and the next free number.
+                  Makes an empty cue (no levels) on the console with this name and timecode, and
+                  puts its flag here. Defaults to the playhead and the next free number. Add note
+                  puts a flag with the Name as its text, for you only: it is never fired or sent to
+                  the console.
                 </span>
               </form>
               <table className="table">
@@ -962,6 +1090,9 @@ function TimecodePage({
                     <th>Label</th>
                     <th>Song time</th>
                     <th>Timecode</th>
+                    <th title="The cue’s Scene on the console (Eos shows it in the cue list)">
+                      Scene
+                    </th>
                     <th>Console</th>
                     <th></th>
                   </tr>
@@ -969,7 +1100,7 @@ function TimecodePage({
                 <tbody>
                   {sorted.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="muted">
+                      <td colSpan={7} className="muted">
                         No cues yet. Create one above.
                       </td>
                     </tr>
@@ -979,17 +1110,63 @@ function TimecodePage({
                     const at = drag?.i === i ? drag.t : m.t // live while its flag is dragged
                     return (
                       <tr key={`${m.cue}-${i}`} className={i === lastIdx ? 'selected' : undefined}>
-                        <td className="mono tc-cue">{m.cue}</td>
+                        <td className={m.kind === 'note' ? 'muted' : 'mono tc-cue'}>
+                          {m.kind === 'note' ? 'Note' : m.cue}
+                        </td>
                         <td>{m.label}</td>
                         <td className="mono">{mmssd(at)}</td>
-                        <td className="mono">{songTc(song.offsetFrames, at, fps)}</td>
+                        <td>
+                          <input
+                            className="mono tc-tc tc-cell"
+                            aria-label={`Timecode of ${m.kind === 'note' ? `note ${m.label}` : `cue ${m.cue}`}`}
+                            title="Type a timecode and press Enter to move this flag"
+                            value={
+                              flagTc?.cue === m.cue
+                                ? flagTc.text
+                                : songTc(song.offsetFrames, at, fps)
+                            }
+                            onChange={(e) => setFlagTc({ cue: m.cue, text: e.target.value })}
+                            onBlur={() => {
+                              if (!saveFlagTc()) setFlagTc(null) // put the real timecode back
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') saveFlagTc()
+                              else if (e.key === 'Escape') setFlagTc(null)
+                            }}
+                          />
+                        </td>
+                        <td>
+                          {consoleCue.has(cueKey(m.cue)) && (
+                            <input
+                              className="tc-cell"
+                              aria-label={`Scene of cue ${m.cue}`}
+                              title="Type a scene name; it is set on the console’s cue when you leave the field"
+                              placeholder="—"
+                              value={
+                                sceneEdit?.cue === m.cue
+                                  ? sceneEdit.text
+                                  : (consoleCue.get(cueKey(m.cue))?.scene ?? '')
+                              }
+                              onChange={(e) => setSceneEdit({ cue: m.cue, text: e.target.value })}
+                              onBlur={saveScene}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') e.currentTarget.blur()
+                                else if (e.key === 'Escape') setSceneEdit(null)
+                              }}
+                            />
+                          )}
+                        </td>
                         <td>{st && <span className={STATUS_BADGE[st]}>{st}</span>}</td>
                         <td className="tc-place">
                           <button
                             className="btn btn-small"
                             type="button"
-                            aria-label={`Delete the flag for cue ${m.cue}`}
-                            title="Delete this flag (the console cue stays)"
+                            aria-label={`Delete the flag for ${m.kind === 'note' ? `note ${m.label}` : `cue ${m.cue}`}`}
+                            title={
+                              m.kind === 'note'
+                                ? 'Delete this note'
+                                : 'Delete this flag (the console cue stays)'
+                            }
                             onClick={() => removeMarker(m)}
                           >
                             ×

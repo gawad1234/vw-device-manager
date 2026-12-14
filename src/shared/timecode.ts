@@ -23,6 +23,20 @@ export function songTc(offsetFrames: number, t: number, fps: Fps): string {
   return framesToTc(offsetFrames + Math.round(t * fps), fps)
 }
 
+/** Seconds into a song (starting at `offsetFrames`, `dur` s long; 0 = not known yet) of a typed
+ *  timecode: 'bad' if it isn't HH:MM:SS:FF, 'outside' if it falls outside the song. */
+export function songTimeAt(
+  tc: string,
+  offsetFrames: number,
+  fps: Fps,
+  dur: number
+): number | 'bad' | 'outside' {
+  const f = tcToFrames(tc, fps)
+  if (f == null) return 'bad'
+  const at = (f - offsetFrames) / fps
+  return at < 0 || (dur > 0 && at > dur) ? 'outside' : at
+}
+
 /** Song 0 starts at 01:00:00:00, song 1 at 02:00:00:00, …; song 23 at 00:00:00:00, then it wraps. */
 export function defaultOffset(order: number, fps: Fps): number {
   return ((order + 1) % 24) * 3600 * fps

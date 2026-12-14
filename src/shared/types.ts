@@ -1297,6 +1297,9 @@ export interface SongMarker {
   t: number
   /** made here with "+ Create cue" (an empty cue on the console) */
   created?: boolean
+  /** 'note': a marker for the operator, never fired or sent to the console. Its `cue` is a
+   *  made-up unique id (`note-…`) so moving/undo by cue still finds exactly this one. */
+  kind?: 'note'
 }
 
 export interface Song {
