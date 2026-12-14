@@ -3,7 +3,7 @@ import { ipInCidr, isValidIpv4, parseCidr } from '../shared/ip-utils'
 import { passwordProblem } from '../shared/switch-console'
 import { sha512Crypt } from './sha512-crypt'
 
-// Generates a NETGEAR M4350 (FASTPATH-style) CLI startup-config for a switch.
+// Generates a NETGEAR M4350/M4250/M4300 (FASTPATH-style) CLI startup-config for a switch.
 // The house base config (QoS, class-maps, classofservice, spanning-tree, …) lives
 // in an editable template with {{TOKENS}}; the generator fills the show-specific
 // blocks from the app's data (VLANs, LAGs, per-port VLAN assignment, admin login,
@@ -128,14 +128,21 @@ function cliText(s: string): string {
 /** The lines that point a switch at the monitoring PC (recipe from Status Monitor's
  *  docs/research/netgear-av-switches.md). Severity 6 is needed: the default, 2, hides
  *  even link up/down. Log format stays the default RFC 3164, which Alloy expects. */
-function monitoringLines(m: SwitchMonitoring | undefined, crewCopy: boolean, notes: string[]): string[] {
+function monitoringLines(
+  m: SwitchMonitoring | undefined,
+  crewCopy: boolean,
+  notes: string[],
+  m4300: boolean
+): string[] {
   if (!m) return []
   const out: string[] = []
   const community = m.snmpCommunity.trim()
   if (community && !/^[\w.-]+$/.test(community)) {
-    notes.push('The SNMP community can only use letters, numbers, dot, dash and underscore. SNMP not set.')
+    notes.push(
+      'The SNMP community can only use letters, numbers, dot, dash and underscore. SNMP not set.'
+    )
   } else if (community && !crewCopy) {
-    if (m.m4300Snmp) {
+    if (m.m4300Snmp || m4300) {
       out.push(`snmp-server community ${community}`)
       out.push(`snmp-server community ro ${community}`)
       out.push(`snmp-server community mode ${community}`)
@@ -144,7 +151,8 @@ function monitoringLines(m: SwitchMonitoring | undefined, crewCopy: boolean, not
     }
   }
   const servers = logServerList(m)
-  const port = Number.isInteger(m.syslogPort) && m.syslogPort > 0 && m.syslogPort < 65536 ? m.syslogPort : 514
+  const port =
+    Number.isInteger(m.syslogPort) && m.syslogPort > 0 && m.syslogPort < 65536 ? m.syslogPort : 514
   for (const ip of servers) {
     if (isValidIpv4(ip)) out.push(`logging host ${ip} ipv4 ${port} 6`)
     else notes.push(`Logging server "${cliText(ip)}" isn't an IP address. Skipped.`)
@@ -156,6 +164,12 @@ function monitoringLines(m: SwitchMonitoring | undefined, crewCopy: boolean, not
 
 function logServerList(m: SwitchMonitoring | undefined): string[] {
   return (m?.logServers ?? '').split(/[,\s]+/).filter(Boolean)
+}
+
+/** An M4300 (firmware 12), going by the model number the drawing gives the switch.
+ *  M4250 and M4350 share one CLI; the M4300's differs in places. */
+export function isM4300(device: Pick<Device, 'deviceType'>): boolean {
+  return /M4300/i.test(device.deviceType ?? '')
 }
 
 /** The switch port number each active port gets. Not-needed jacks are skipped:
@@ -212,9 +226,16 @@ export function generateSwitchConfig(
   for (const s of subnets) {
     if (s.vlan == null || s.vlan === '') continue
     const id = vlanOfSubnet(s.id)
-    if (id == null) notes.push(`Subnet "${cliText(s.name)}" has VLAN "${s.vlan}", which isn't 1-${MAX_VLAN}. Skipped.`)
-    else if (id === 1) continue // VLAN 1 exists already and can't be created or renamed
-    else if (vlanSubnets.some((x) => x.id === id)) notes.push(`VLAN ${id} is on more than one subnet. Using "${cliText(vlanSubnets.find((x) => x.id === id)!.s.name)}".`)
+    if (id == null)
+      notes.push(
+        `Subnet "${cliText(s.name)}" has VLAN "${s.vlan}", which isn't 1-${MAX_VLAN}. Skipped.`
+      )
+    else if (id === 1)
+      continue // VLAN 1 exists already and can't be created or renamed
+    else if (vlanSubnets.some((x) => x.id === id))
+      notes.push(
+        `VLAN ${id} is on more than one subnet. Using "${cliText(vlanSubnets.find((x) => x.id === id)!.s.name)}".`
+      )
     else vlanSubnets.push({ s, id })
   }
   vlanSubnets.sort((a, b) => a.id - b.id)
@@ -253,7 +274,7 @@ export function generateSwitchConfig(
       `username "${u}" password ${sha512Crypt(opts.adminPassword)} encryption-type sha512 level 15 encrypted`
     )
     const problem = passwordProblem(opts.adminPassword)
-    if (problem) notes.push(`The admin password is weaker than an M4350 asks for. ${problem}`)
+    if (problem) notes.push(`The admin password is weaker than the switch asks for. ${problem}`)
   }
 
   // {{LAGS}} (membership; `no port-channel auto` lives in the template)
@@ -314,8 +335,10 @@ export function generateSwitchConfig(
     // Logs need a route out: nothing in this config gives the switch a gateway.
     if (sub) {
       for (const ip of logServerList(opts.monitoring)) {
-        if (ipInCidr(ip, sub.cidr) === false) {
-          notes.push(`Logging server ${ip} is outside ${cliText(sub.name)} (${sub.cidr}), so the switch needs a route to reach it.`)
+        if (isValidIpv4(ip) && ipInCidr(ip, sub.cidr) === false) {
+          notes.push(
+            `Logging server ${ip} is outside ${cliText(sub.name)} (${sub.cidr}), so the switch needs a route to reach it.`
+          )
         }
       }
     }
@@ -326,11 +349,12 @@ export function generateSwitchConfig(
       mgmt = `ip management vlan ${vlanId} ${device.managementIp} ${maskFromCidr(sub.cidr)}`
     }
   }
-  const wantsMonitoring = !!opts.monitoring?.snmpCommunity.trim() || logServerList(opts.monitoring).length > 0
+  const wantsMonitoring =
+    !!opts.monitoring?.snmpCommunity.trim() || logServerList(opts.monitoring).length > 0
   if (wantsMonitoring && !device.managementIp) {
     notes.push('No management IP, so the monitoring server has no address to poll this switch at.')
   }
-  const monitoring = monitoringLines(opts.monitoring, !!opts.crewCopy, notes)
+  const monitoring = monitoringLines(opts.monitoring, !!opts.crewCopy, notes, isM4300(device))
   if (device.oobIp) notes.push(`Out-of-band IP ${device.oobIp} isn't set by this config.`)
 
   const fill: Record<string, string> = {
@@ -352,5 +376,9 @@ export function generateSwitchConfig(
     if (content === undefined) return line // unknown token: leave as-is
     return content ? content + '\n' : ''
   })
-  return notes.map((n) => `! CHECK: ${n}\n`).join('') + config
+  // M4300 firmware 12 has no `ntp` command (hardware-tested on an M4300-28G-PoE+, 12.0.19.21).
+  const out = isM4300(device)
+    ? config.replace(/^ntp broadcast client$/gm, 'sntp client mode broadcast')
+    : config
+  return notes.map((n) => `! CHECK: ${n}\n`).join('') + out
 }
