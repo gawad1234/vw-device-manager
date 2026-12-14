@@ -3,7 +3,7 @@ import { ipInCidr, isValidIpv4, parseCidr } from '../shared/ip-utils'
 import { passwordProblem } from '../shared/switch-console'
 import { sha512Crypt } from './sha512-crypt'
 
-// Generates a NETGEAR M4350 (FASTPATH-style) CLI startup-config for a switch.
+// Generates a NETGEAR M4350/M4250/M4300 (FASTPATH-style) CLI startup-config for a switch.
 // The house base config (QoS, class-maps, classofservice, spanning-tree, …) lives
 // in an editable template with {{TOKENS}}; the generator fills the show-specific
 // blocks from the app's data (VLANs, LAGs, per-port VLAN assignment, admin login,
@@ -128,14 +128,19 @@ function cliText(s: string): string {
 /** The lines that point a switch at the monitoring PC (recipe from Status Monitor's
  *  docs/research/netgear-av-switches.md). Severity 6 is needed: the default, 2, hides
  *  even link up/down. Log format stays the default RFC 3164, which Alloy expects. */
-function monitoringLines(m: SwitchMonitoring | undefined, crewCopy: boolean, notes: string[]): string[] {
+function monitoringLines(
+  m: SwitchMonitoring | undefined,
+  crewCopy: boolean,
+  notes: string[],
+  m4300: boolean
+): string[] {
   if (!m) return []
   const out: string[] = []
   const community = m.snmpCommunity.trim()
   if (community && !/^[\w.-]+$/.test(community)) {
     notes.push('The SNMP community can only use letters, numbers, dot, dash and underscore. SNMP not set.')
   } else if (community && !crewCopy) {
-    if (m.m4300Snmp) {
+    if (m.m4300Snmp || m4300) {
       out.push(`snmp-server community ${community}`)
       out.push(`snmp-server community ro ${community}`)
       out.push(`snmp-server community mode ${community}`)
@@ -156,6 +161,12 @@ function monitoringLines(m: SwitchMonitoring | undefined, crewCopy: boolean, not
 
 function logServerList(m: SwitchMonitoring | undefined): string[] {
   return (m?.logServers ?? '').split(/[,\s]+/).filter(Boolean)
+}
+
+/** An M4300 (firmware 12), going by the model number the drawing gives the switch.
+ *  M4250 and M4350 share one CLI; the M4300's differs in places. */
+export function isM4300(device: Pick<Device, 'deviceType'>): boolean {
+  return /M4300/i.test(device.deviceType ?? '')
 }
 
 /** The switch port number each active port gets. Not-needed jacks are skipped:
@@ -253,7 +264,7 @@ export function generateSwitchConfig(
       `username "${u}" password ${sha512Crypt(opts.adminPassword)} encryption-type sha512 level 15 encrypted`
     )
     const problem = passwordProblem(opts.adminPassword)
-    if (problem) notes.push(`The admin password is weaker than an M4350 asks for. ${problem}`)
+    if (problem) notes.push(`The admin password is weaker than the switch asks for. ${problem}`)
   }
 
   // {{LAGS}} (membership; `no port-channel auto` lives in the template)
@@ -330,7 +341,7 @@ export function generateSwitchConfig(
   if (wantsMonitoring && !device.managementIp) {
     notes.push('No management IP, so the monitoring server has no address to poll this switch at.')
   }
-  const monitoring = monitoringLines(opts.monitoring, !!opts.crewCopy, notes)
+  const monitoring = monitoringLines(opts.monitoring, !!opts.crewCopy, notes, isM4300(device))
   if (device.oobIp) notes.push(`Out-of-band IP ${device.oobIp} isn't set by this config.`)
 
   const fill: Record<string, string> = {

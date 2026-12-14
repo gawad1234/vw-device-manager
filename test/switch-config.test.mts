@@ -123,6 +123,21 @@ test('M4300 firmware 12 gets the three-step community, and PoE is opt-in', () =>
   assert.match(cfg, /^poe usagethreshold all 85\npoe traps$/m)
 })
 
+test('a switch whose drawing model is an M4300 gets the three-step community without the setting', () => {
+  const cfg = generateSwitchConfig(device([], { ...mgmt, deviceType: 'M4300-12X12F' }), SUBNETS, {
+    ...OPTS,
+    baseTemplate: '{{MONITORING}}\n',
+    monitoring: MON
+  })
+  assert.match(cfg, /^snmp-server community mode showro$/m)
+  const m4350 = generateSwitchConfig(device([], { ...mgmt, deviceType: 'M4350-12X12F' }), SUBNETS, {
+    ...OPTS,
+    baseTemplate: '{{MONITORING}}\n',
+    monitoring: MON
+  })
+  assert.match(m4350, /^snmp-server community showro ro$/m)
+})
+
 test('several logging servers, and a bad one is flagged', () => {
   const cfg = generateSwitchConfig(device([], mgmt), SUBNETS, {
     ...OPTS,
