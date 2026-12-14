@@ -174,7 +174,10 @@ test('a switch whose drawing model is an M4300 gets the three-step community wit
 })
 
 test('an M4300 gets sntp in place of the ntp line it lacks', () => {
-  const opts = { ...OPTS, baseTemplate: 'ntp broadcast client\n{{SYSNAME}}\n' }
+  const opts = {
+    ...OPTS,
+    baseTemplate: 'ntp broadcast client\n{{SYSNAME}}\nntp broadcast client\n'
+  }
   const m4300 = generateSwitchConfig(device([], { deviceType: 'M4300-28G-PoE+' }), SUBNETS, opts)
   assert.match(m4300, /^sntp client mode broadcast$/m)
   assert.doesNotMatch(m4300, /^ntp /m)

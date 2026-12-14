@@ -167,8 +167,11 @@ test('a password asked again on its own is a refused login, not a loop', async (
   const sw = fakeSwitch({ password: 'pw' })
   // a switch that re-asks "Password:" after a wrong one, without going back to User:
   const feed = sw.con.feed.bind(sw.con)
-  sw.con.feed = (t: string) => feed(t.replace(/User:$/, 'Password:'))
+  let prompts = 0
+  sw.con.feed = (t: string) =>
+    feed(/User:$/.test(t) && prompts++ ? t.replace(/User:$/, 'Password:') : t)
   await assert.rejects(sw.con.login('admin', 'wrong'), /refused that login/)
+  assert.deepEqual(sw.typed.slice(0, 3), ['', 'admin', 'wrong'])
 })
 
 test('M4350 password rules', () => {

@@ -378,7 +378,7 @@ export function generateSwitchConfig(
   })
   // M4300 firmware 12 has no `ntp` command (hardware-tested on an M4300-28G-PoE+, 12.0.19.21).
   const out = isM4300(device)
-    ? config.replace(/^ntp broadcast client$/m, 'sntp client mode broadcast')
+    ? config.replace(/^ntp broadcast client$/gm, 'sntp client mode broadcast')
     : config
   return notes.map((n) => `! CHECK: ${n}\n`).join('') + out
 }

@@ -139,7 +139,8 @@ export class SwitchConsole {
       const tail = this.tail()
       if (seen === 'user') {
         // An M4300 asks for a fresh login with the new password once the forced change is done.
-        if (changing && !relogin) {
+        // (both prompts answered, so the change went through)
+        if (changing >= 2 && !relogin) {
           relogin = true
           changing = 0
           sentUser = false
