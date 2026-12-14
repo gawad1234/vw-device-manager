@@ -40,6 +40,9 @@ const MORE = /--more--|more:/i
 // "Command not found / Incomplete command. Use ? to list commands."
 const ERROR = /^\s*(%|error\b)|command not found|incomplete command|invalid input/im
 
+// "(M4350-24G4XF)(Config)#", "(Interface 1/0/1)#", "(Vlan)#", …
+const IN_MODE = /\((config|vlan|interface|lag|class|policy|port-channel)[^)]*\)\s*#\s*$/i
+
 type Seen = 'cli' | 'user' | 'pass' | 'newpass' | 'yesno' | 'more'
 
 export class ConsoleError extends Error {}
@@ -159,11 +162,7 @@ export class SwitchConsole {
       } else if (seen === 'yesno') {
         await this.send('n')
       } else if (tail.trimEnd().endsWith('#')) {
-        if (/\((config|vlan|interface|lag|class|policy)/i.test(tail)) {
-          throw new ConsoleError(
-            `The switch is in the middle of a config mode (${tail.trim()}). Type "exit" until the prompt ends in "#", or unplug and replug the cable.`
-          )
-        }
+        if (IN_MODE.test(tail)) await this.leaveConfig()
         return
       } else if (sentEnable) {
         throw new ConsoleError('"enable" was refused. The switch may have an enable password set.')
@@ -198,11 +197,25 @@ export class SwitchConsole {
         .trim()
       if (ERROR.test(reply)) {
         errors.push({ line: i + 1, command: commands[i], reply })
-        if (!opts.keepGoing) return errors
+        if (!opts.keepGoing) {
+          await this.leaveConfig() // so the next try starts from a clean prompt
+          return errors
+        }
       }
       opts.onLine?.(i + 1)
     }
     return errors
+  }
+
+  /** Back out of any config mode to the plain privileged prompt. */
+  async leaveConfig(): Promise<void> {
+    for (let i = 0; i < 6 && IN_MODE.test(this.tail()); i++) {
+      await this.send('exit')
+      await this.next()
+    }
+    if (IN_MODE.test(this.tail())) {
+      throw new ConsoleError(`Couldn't leave config mode (${this.tail().trim()}).`)
+    }
   }
 
   /** `write memory`, answering its "are you sure (y/n)". */

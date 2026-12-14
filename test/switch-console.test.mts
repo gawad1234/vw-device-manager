@@ -113,7 +113,13 @@ test('stops at the first rejected line unless told to keep going', async () => {
   let errors = await sw.con.run(['configure', 'bogus', 'exit'])
   assert.equal(errors.length, 1)
   assert.equal(errors[0].line, 2)
-  assert.equal(sw.mode(), 'config') // never typed the exit
+  assert.equal(sw.mode(), 'priv') // backed out of config mode
+  assert.deepEqual(sw.typed.slice(-2), ['bogus', 'exit']) // not the config's own exit
+  // and a later login from a console left in config mode recovers
+  sw.typed.length = 0
+  await sw.con.run(['configure'])
+  await sw.con.login('admin', '')
+  assert.equal(sw.mode(), 'priv')
   sw = fakeSwitch()
   await sw.con.login('admin', '')
   errors = await sw.con.run(['configure', 'bogus', 'exit'], { keepGoing: true })
