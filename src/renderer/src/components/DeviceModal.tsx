@@ -187,6 +187,7 @@ function DeviceModal({
         <button
           type="button"
           className="btn"
+          disabled={saving}
           title="Type this switch's generated config into it through its USB console"
           onClick={() => {
             // The config is built from the saved device, not this form.
