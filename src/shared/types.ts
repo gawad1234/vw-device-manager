@@ -1140,6 +1140,8 @@ export interface VwDeviceManagerApi {
   switchConfig: {
     get: () => Promise<SwitchConfigSettings>
     set: (input: SwitchConfigSettings) => Promise<void>
+    /** A switch's full config, admin login included (USB console programming). */
+    generate: (deviceId: number) => Promise<string>
   }
   /** App auto-update, surfaced in Settings → Updates. `check` triggers a check
    *  and resolves with the resulting status; live changes also arrive via

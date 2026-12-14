@@ -235,7 +235,8 @@ const api: VwDeviceManagerApi = {
   },
   switchConfig: {
     get: () => invoke('switchConfig:get'),
-    set: (input: SwitchConfigSettings) => invoke('switchConfig:set', input)
+    set: (input: SwitchConfigSettings) => invoke('switchConfig:set', input),
+    generate: (deviceId: number) => invoke('switchConfig:generate', deviceId)
   },
   updates: {
     getState: () => invoke('updates:getState'),

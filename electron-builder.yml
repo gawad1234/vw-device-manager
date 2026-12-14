@@ -51,6 +51,8 @@ mac:
     NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
     # macOS 15+: needed to reach other computers on the LAN (joining a shared show).
     NSLocalNetworkUsageDescription: Device Manager connects to other computers on your local network to share a show.
+    # Web Serial's port list also scans Bluetooth serial ports; without this key macOS kills the app (TCC).
+    NSBluetoothAlwaysUsageDescription: Device Manager lists Bluetooth serial ports when you pick a switch's console port.
   notarize: false
 dmg:
   artifactName: ${name}-${version}.${ext}
