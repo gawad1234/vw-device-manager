@@ -125,6 +125,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
         })
         return
       }
+      if (stop.current) throw new Error('Stopped before saving. Nothing was saved.')
       if (save) await con.save()
       setResult({
         ok: errors.length === 0,

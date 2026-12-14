@@ -35,7 +35,7 @@ const USER_PROMPT = /(user|username|login)\s*:\s*$/i
 const PASS_PROMPT = /password\s*:\s*$/i
 const NEW_PASS = /(new|change).*password/i
 const YES_NO = /\(y\/n\)\s*\??\s*$/i
-const MORE = /--more--|more:/i
+const MORE = /^\s*(--more--|more:)/i // a pager line, not an echoed command containing it
 // FASTPATH errors: "% Invalid input detected at '^' marker.", "Error! ...", "ERROR: ...",
 // "Command not found / Incomplete command. Use ? to list commands."
 const ERROR = /^\s*(%|error\b)|command not found|incomplete command|invalid input/im

@@ -31,15 +31,22 @@ function createWindow(): void {
   })
 
   // navigator.serial.requestPort() (switch USB console): Electron has no picker of its own.
-  mainWindow.webContents.session.on('select-serial-port', (event, portList, _wc, callback) => {
+  const onSelectSerialPort = (
+    event: Electron.Event,
+    portList: Electron.SerialPort[],
+    _wc: Electron.WebContents,
+    callback: (portId: string) => void
+  ): void => {
     event.preventDefault()
     if (portList.length === 0) {
-      void dialog.showMessageBox(mainWindow, {
-        type: 'warning',
-        message: 'No serial ports found',
-        detail:
-          "Plug in the switch's USB console cable. A NETGEAR M4350 also needs the Silicon Labs CP210x USB console driver, from NETGEAR's support site for that model."
-      })
+      void dialog
+        .showMessageBox(mainWindow, {
+          type: 'warning',
+          message: 'No serial ports found',
+          detail:
+            "Plug in the switch's USB console cable. A NETGEAR M4350 also needs the Silicon Labs CP210x USB console driver, from NETGEAR's support site for that model."
+        })
+        .catch(() => {})
       return callback('')
     }
     const labels = portList.map((p) =>
@@ -55,7 +62,11 @@ function createWindow(): void {
       })
       .then(({ response }) => callback(portList[response]?.portId ?? ''))
       .catch(() => callback('')) // never leave requestPort() hanging
-  })
+  }
+  // The session outlives this window (macOS reopens one on activate): one listener per window.
+  const ses = mainWindow.webContents.session
+  ses.on('select-serial-port', onSelectSerialPort)
+  mainWindow.on('closed', () => ses.off('select-serial-port', onSelectSerialPort))
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
