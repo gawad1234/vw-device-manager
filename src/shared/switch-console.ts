@@ -187,8 +187,12 @@ export class SwitchConsole {
       await this.send(commands[i])
       const seen = await this.next()
       if (seen !== 'cli') {
+        const asked = this.tail().trim()
+        await this.send(seen === 'yesno' ? 'n' : '') // decline, then back out to #
+        await this.next().catch(() => {})
+        await this.leaveConfig().catch(() => {})
         throw new ConsoleError(
-          `Line ${i + 1} ("${commands[i]}") made the switch ask something the app won't answer for you: ${this.tail().trim()}`
+          `Line ${i + 1} ("${commands[i]}") made the switch ask something the app won't answer for you: ${asked}`
         )
       }
       // The reply is what came between the echoed command and the next prompt.

@@ -190,7 +190,10 @@ function DeviceModal({
           title="Type this switch's generated config into it through its USB console"
           onClick={() => {
             // The config is built from the saved device, not this form.
-            if (JSON.stringify(form) !== JSON.stringify(toForm(device))) {
+            // type/location belong to the drawing and may change under an untouched form
+            const mine = (f: DeviceInput): string =>
+              JSON.stringify({ ...f, deviceType: null, location: null })
+            if (mine(form) !== mine(toForm(device))) {
               setError('Save the device first: the switch is programmed from its saved details.')
             } else setUsb(true)
           }}

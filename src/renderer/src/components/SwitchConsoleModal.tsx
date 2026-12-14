@@ -41,7 +41,10 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
   const logEl = useRef<HTMLPreElement>(null)
 
   useEffect(() => {
-    window.api.switchConfig.get().then((c) => setNewPassword(c.adminPassword))
+    window.api.switchConfig
+      .get()
+      .then((c) => setNewPassword((typed) => typed || c.adminPassword))
+      .catch(() => {}) // the field just starts empty
   }, [])
   useEffect(() => {
     window.api.switchConfig
@@ -59,15 +62,16 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
   async function program(): Promise<void> {
     if (!serial) return setResult({ ok: false, text: 'This computer has no serial support.' })
     let port: SerialPortLike
+    setBusy(true) // also while the picker is up: one picker at a time
     try {
       port = await serial.requestPort()
     } catch (e) {
       // NotFoundError = the picker was cancelled or found no ports (main already said so)
       if ((e as Error).name !== 'NotFoundError')
         setResult({ ok: false, text: (e as Error).message })
+      setBusy(false)
       return
     }
-    setBusy(true)
     setResult(null)
     setDone(0)
     setLog('')
@@ -123,14 +127,16 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
     } catch (e) {
       setResult({ ok: false, text: (e as Error).message })
     } finally {
-      try {
-        await reader?.cancel()
-        reader?.releaseLock()
-        writer?.releaseLock()
-        await port.close()
-      } catch {
-        // already closed (cable pulled)
+      // each step on its own: after a cable pull any of them can throw
+      await reader?.cancel().catch(() => {})
+      for (const step of [() => reader?.releaseLock(), () => writer?.releaseLock()]) {
+        try {
+          step()
+        } catch {
+          // already released
+        }
       }
+      await port.close().catch(() => {})
       setBusy(false)
     }
   }

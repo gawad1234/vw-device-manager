@@ -54,6 +54,7 @@ function createWindow(): void {
         cancelId: labels.length
       })
       .then(({ response }) => callback(portList[response]?.portId ?? ''))
+      .catch(() => callback('')) // never leave requestPort() hanging
   })
 
   mainWindow.on('ready-to-show', () => {
