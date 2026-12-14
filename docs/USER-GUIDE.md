@@ -345,20 +345,22 @@ Good to know:
 
 If two songs overlap on the same cue list, a warning says so.
 
-**Flags.** Each flag is one Eos cue on the waveform, with its timecode. Drag a flag to move it. The timecode on the flag and in the **Cues in this song** table follow live, and when you let go the new timecode is sent to the console if the cue is already there. **Cmd+Z / Cmd+Shift+Z** (**Ctrl+Z / Ctrl+Y** on Windows) undo and redo flag moves, and the console follows. The **−** and **+** buttons zoom the waveform from 1× to 16×, so close-together flags are easy to pull apart. The **×** in the cue table removes a flag; the cue stays on the console.
+**Flags.** Each flag is one Eos cue on the waveform, with its timecode. Drag a flag to move it. The timecode on the flag and in the **Cues in this song** table follow live, and when you let go the new timecode is sent to the console if the cue is already there. **Cmd+Z / Cmd+Shift+Z** (**Ctrl+Z / Ctrl+Y** on Windows) undo and redo flag moves, and the console follows. You can also type a flag's timecode in the cue table and press Enter; that works like a drag (undo, console update). The **−** and **+** buttons, or a pinch on a trackpad, zoom the waveform from 1× to 16×, so close-together flags are easy to pull apart. The **×** in the cue table removes a flag; the cue stays on the console. On a tall enough window the waveform and transport stay in view while you scroll a long cue table.
 
 Get flags in two ways:
 
 - **Sync from console** reads the cue list. Cues that already have a timecode get flags. Cues without one are listed under **On the console, no timecode yet**: move the playhead to where the cue goes and click **Place at …**.
 - **+ Create cue** makes a new empty cue (no levels) on the console and puts its flag here. It starts at the playhead and the next free cue number; change either first if you like. Type a **Name** to label the cue on the console too. Afterwards the app reads the cue list back and tells you if the cue or its timecode didn't stick.
 
+- **+ Add note** puts a note flag on the waveform, labelled with the **Name** you type. Notes are for you only: they're never fired or sent to the console.
+
 > **+ Create cue is not yet tested end to end on a real console.** The rest was tried on ETCnomad, but check the cue it makes on your console before relying on it, and try it on a scratch show first.
 
 The **Console** column shows each cue's state: **On console**, **Created · empty**, **New here** or **Not on console**.
 
-**Scene.** The song's title (trimmed) is written to the first cue's **Scene** on the console, only when that cue's scene is empty. A scene you typed on the console is never changed.
+**Scene.** The song's title (trimmed) is written to the first cue's **Scene** on the console, only when that cue's scene is empty. A scene you typed on the console is never changed. To set any cue's scene yourself, type it in the table's **Scene** column; it's sent to the console when you leave the field.
 
-**Play it.** **Play** and **Pause** run the song on this computer. Click or use the arrow keys on the waveform to move the playhead. **Arm: fire cues** turns on firing; it needs a console connection. While **Armed**, turn off the console's own timecode input for that cue list so no cue fires twice. The page keeps playing if you switch to another page or mode.
+**Play it.** **Play** and **Pause** run the song on this computer. Click or use the arrow keys on the waveform to move the playhead, or type a timecode into the clock and press Enter. **Arm: fire cues** turns on firing; it needs a console connection. While **Armed**, turn off the console's own timecode input for that cue list so no cue fires twice. The page keeps playing if you switch to another page or mode, and keeps its song, zoom and undo history when you come back.
 
 ---
 
