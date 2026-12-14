@@ -1,5 +1,6 @@
 import type { Device, Port, Subnet, SwitchMonitoring } from '../shared/types'
 import { ipInCidr, isValidIpv4, parseCidr } from '../shared/ip-utils'
+import { passwordProblem } from '../shared/switch-console'
 
 // Generates a NETGEAR M4350 (FASTPATH-style) CLI startup-config for a switch.
 // The house base config (QoS, class-maps, classofservice, spanning-tree, …) lives
@@ -250,6 +251,8 @@ export function generateSwitchConfig(
       notes.push('The admin password has a space or quote, which the CLI cannot take. Login not set.')
     } else {
       userLines.push(`username "${u}" password ${opts.adminPassword} level 15`)
+      const problem = passwordProblem(opts.adminPassword)
+      if (problem) notes.push(`The admin password may be refused by an M4350. ${problem}`)
     }
   }
 

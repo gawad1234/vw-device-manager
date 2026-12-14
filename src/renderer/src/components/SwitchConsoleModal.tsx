@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Modal from './Modal'
-import { SwitchConsole, configChecks, consoleCommands } from '../../../shared/switch-console'
+import {
+  SwitchConsole,
+  configChecks,
+  consoleCommands,
+  passwordProblem
+} from '../../../shared/switch-console'
 
 // Web Serial (built into Electron's Chromium, so no native module). TS's DOM lib
 // doesn't type it yet: just the parts used here.
@@ -24,6 +29,8 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
   const [config, setConfig] = useState<string | null>(null)
   const [user, setUser] = useState('admin')
   const [password, setPassword] = useState('')
+  // a factory-reset M4350 forces a new admin password on first login: default to the house one
+  const [newPassword, setNewPassword] = useState('')
   const [keepGoing, setKeepGoing] = useState(false)
   const [save, setSave] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -33,6 +40,9 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
   const stop = useRef(false)
   const logEl = useRef<HTMLPreElement>(null)
 
+  useEffect(() => {
+    window.api.switchConfig.get().then((c) => setNewPassword(c.adminPassword))
+  }, [])
   useEffect(() => {
     window.api.switchConfig
       .generate(deviceId)
@@ -87,7 +97,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
         }
       })()
 
-      await con.login(user, password)
+      await con.login(user, password, newPassword)
       const errors = await con.run(commands, {
         keepGoing,
         onLine: setDone,
@@ -180,6 +190,23 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
             placeholder="blank on a reset switch"
             disabled={busy}
           />
+        </label>
+        <label className="span-2">
+          New password, if the switch asks for one
+          <input
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="8 or more characters"
+            disabled={busy}
+          />
+          <small className="muted">
+            A factory-reset M4350 makes you change the admin password the first time you log in.
+            This starts as the admin password from Settings › Switches.
+            {newPassword && passwordProblem(newPassword) && (
+              <strong> {passwordProblem(newPassword)}</strong>
+            )}
+          </small>
         </label>
         <label className="checkbox-field span-2">
           <input

@@ -1,27 +1,40 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SwitchConsole, consoleCommands, configChecks } from '../src/shared/switch-console.ts'
+import {
+  SwitchConsole,
+  consoleCommands,
+  configChecks,
+  passwordProblem
+} from '../src/shared/switch-console.ts'
 
 /** A tiny FASTPATH console: echoes, logs in admin/pw, tracks modes, rejects "bogus". */
-function fakeSwitch(opts: { password?: string; morePage?: boolean } = {}) {
-  let state: 'user' | 'pass' | 'exec' | 'priv' | 'config' = 'user'
+function fakeSwitch(opts: { password?: string; morePage?: boolean; forceChange?: boolean } = {}): {
+  con: SwitchConsole
+  typed: string[]
+  mode: () => string
+} {
+  let state: 'user' | 'pass' | 'newpass' | 'confirm' | 'exec' | 'priv' | 'config' = 'user'
+  let newPw = ''
   let user = ''
   let line = ''
   const typed: string[] = []
   const name = '(M4350-24X4V) '
-  let con: SwitchConsole
   const out = (t: string): void => void setTimeout(() => con.feed(t), 1)
   const prompt = (): string =>
-    state === 'user'
-      ? 'User:'
-      : state === 'pass'
-        ? 'Password:'
-        : state === 'exec'
-          ? name + '>'
-          : state === 'config'
-            ? name + '(Config)#'
-            : name + '#'
-  con = new SwitchConsole(async (text) => {
+    state === 'newpass'
+      ? "Change the default password for user 'admin'. Password requires 8 or more characters.\r\nNew password:"
+      : state === 'confirm'
+        ? 'Confirm password:'
+        : state === 'user'
+          ? 'User:'
+          : state === 'pass'
+            ? 'Password:'
+            : state === 'exec'
+              ? name + '>'
+              : state === 'config'
+                ? name + '(Config)#'
+                : name + '#'
+  const con = new SwitchConsole(async (text) => {
     if (text === ' ') return void out('\rrow2\r\n' + prompt()) // --More-- answer, not typed
     for (const ch of text) {
       if (ch !== '\r') {
@@ -31,6 +44,7 @@ function fakeSwitch(opts: { password?: string; morePage?: boolean } = {}) {
       const cmd = line
       line = ''
       typed.push(cmd)
+      const hidden = ['pass', 'newpass', 'confirm'].includes(state)
       let reply = ''
       if (state === 'user') {
         if (cmd) {
@@ -38,7 +52,16 @@ function fakeSwitch(opts: { password?: string; morePage?: boolean } = {}) {
           state = 'pass'
         }
       } else if (state === 'pass')
-        state = user === 'admin' && cmd === (opts.password ?? '') ? 'exec' : 'user'
+        state =
+          user === 'admin' && cmd === (opts.password ?? '')
+            ? opts.forceChange
+              ? 'newpass'
+              : 'exec'
+            : 'user'
+      else if (state === 'newpass') {
+        newPw = cmd
+        state = 'confirm'
+      } else if (state === 'confirm') state = cmd === newPw ? 'exec' : 'newpass'
       else if (cmd === 'enable' && state === 'exec') state = 'priv'
       else if (cmd === 'configure') state = 'config'
       else if (cmd === 'exit' && state === 'config') state = 'priv'
@@ -52,7 +75,7 @@ function fakeSwitch(opts: { password?: string; morePage?: boolean } = {}) {
         )
         return
       } else if (cmd === 'y') reply = '\r\nConfiguration Saved!\r\n'
-      out(`${state === 'pass' || state === 'user' ? '' : cmd}\r\n${reply}${prompt()}`)
+      out(`${hidden ? '' : cmd}\r\n${reply}${prompt()}`)
     }
   }, 500)
   return { con, typed, mode: () => state }
@@ -107,4 +130,19 @@ test('pages past --More--', async () => {
 test('times out when the switch is silent', async () => {
   const con = new SwitchConsole(async () => {}, 100)
   await assert.rejects(con.login('admin', ''), /stopped answering/)
+})
+
+test('answers the forced password change on a reset switch', async () => {
+  let sw = fakeSwitch({ forceChange: true })
+  await assert.rejects(sw.con.login('admin', ''), /new admin password/)
+  sw = fakeSwitch({ forceChange: true })
+  await sw.con.login('admin', '', 'LongEnough1')
+  assert.equal(sw.mode(), 'priv')
+  assert.deepEqual(sw.typed.slice(3, 6), ['LongEnough1', 'LongEnough1', 'enable'])
+})
+
+test('M4350 password rules', () => {
+  assert.match(passwordProblem('password1234')!, /3 of/)
+  assert.match(passwordProblem('Pa1')!, /8 to 64/)
+  assert.equal(passwordProblem('Password1234'), null)
 })

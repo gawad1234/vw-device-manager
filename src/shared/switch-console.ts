@@ -19,6 +19,16 @@ export function configChecks(config: string): string[] {
     .map((l) => l.slice(9))
 }
 
+/** Why a NETGEAR M4350 would refuse this admin password, or null. Its rule (firmware 13):
+ *  8-64 characters with at least 3 of upper case, lower case, digits and symbols. */
+export function passwordProblem(pw: string): string | null {
+  if (pw.length < 8 || pw.length > 64) return 'The switch wants 8 to 64 characters.'
+  const classes = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((r) => r.test(pw)).length
+  return classes < 3
+    ? 'The switch wants 3 of these 4: upper case, lower case, digits, symbols.'
+    : null
+}
+
 // Prompts look like "(M4350-24X4V) >", "(M4350-24X4V) #", "(M4350-24X4V) (Config)#".
 const CLI_PROMPT = /[#>]\s*$/
 const USER_PROMPT = /(user|username|login)\s*:\s*$/i
@@ -112,12 +122,14 @@ export class SwitchConsole {
     await this.write(text + '\r')
   }
 
-  /** Log in and reach privileged mode (`#`). `password` is the switch's CURRENT login. */
-  async login(user: string, password: string): Promise<void> {
+  /** Log in and reach privileged mode (`#`). `password` is the switch's CURRENT login;
+   *  `newPassword` answers the forced change a factory-reset switch asks for. */
+  async login(user: string, password: string, newPassword = ''): Promise<void> {
     await this.send('')
     let sentUser = false
     let sentEnable = false
-    for (let i = 0; i < 8; i++) {
+    let changing = 0
+    for (let i = 0; i < 12; i++) {
       const seen = await this.next()
       const tail = this.tail()
       if (seen === 'user') {
@@ -127,13 +139,23 @@ export class SwitchConsole {
           )
         sentUser = true
         await this.send(user)
+      } else if (seen === 'newpass' || (seen === 'pass' && changing)) {
+        // "New password:" then a confirm prompt; a third ask means it refused the password
+        if (!newPassword) {
+          throw new ConsoleError(
+            'The switch wants a new admin password set first. Enter it under "New password".'
+          )
+        }
+        const problem = passwordProblem(newPassword)
+        if (problem) throw new ConsoleError(`The new password won't be accepted. ${problem}`)
+        if (changing >= 2) {
+          throw new ConsoleError(`The switch didn't take the new password: ${this.buf.trim()}`)
+        }
+        changing++
+        await this.send(newPassword)
       } else if (seen === 'pass') {
         // after `enable` it's the enable password, which is blank on a reset switch
         await this.send(sentEnable ? '' : password)
-      } else if (seen === 'newpass') {
-        throw new ConsoleError(
-          'The switch wants a new password set first. Log in once with a terminal app, set it, then use it here.'
-        )
       } else if (seen === 'yesno') {
         await this.send('n')
       } else if (tail.trimEnd().endsWith('#')) {
@@ -147,6 +169,7 @@ export class SwitchConsole {
         throw new ConsoleError('"enable" was refused. The switch may have an enable password set.')
       } else {
         sentEnable = true
+        changing = 0 // logged in: the next "Password:" is enable's
         await this.send('enable')
       }
     }
