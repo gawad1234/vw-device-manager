@@ -31,6 +31,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
   const [password, setPassword] = useState('')
   // a factory-reset M4350 forces a new admin password on first login: default to the house one
   const [newPassword, setNewPassword] = useState('')
+  const [houseProblem, setHouseProblem] = useState<string | null>(null)
   const [keepGoing, setKeepGoing] = useState(false)
   const [save, setSave] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -43,7 +44,10 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
   useEffect(() => {
     window.api.switchConfig
       .get()
-      .then((c) => setNewPassword((typed) => typed || c.adminPassword))
+      .then((c) => {
+        setNewPassword((typed) => typed || c.adminPassword)
+        setHouseProblem(c.adminPassword ? passwordProblem(c.adminPassword) : null)
+      })
       .catch(() => {}) // the field just starts empty
   }, [])
   useEffect(() => {
@@ -58,6 +62,10 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
 
   const commands = config ? consoleCommands(config) : []
   const checks = config ? configChecks(config) : []
+  // The config sets the login in encrypted form, which the switch can't check: refuse a weak one here.
+  const weakLogin = houseProblem
+    ? `The admin password in Settings › Switches is too weak, and the switch would take it anyway in encrypted form. ${houseProblem} Change it there first.`
+    : null
 
   async function program(): Promise<void> {
     if (!serial) return setResult({ ok: false, text: 'This computer has no serial support.' })
@@ -159,7 +167,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
         className="btn btn-primary"
         type="button"
         onClick={program}
-        disabled={busy || !config}
+        disabled={busy || !config || !!weakLogin}
       >
         {busy ? `Line ${done} of ${commands.length}…` : 'Connect and program…'}
       </button>
@@ -179,6 +187,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
         <strong>adds to</strong> what&rsquo;s on the switch, so factory-reset a used switch first.
         An M4350 needs NETGEAR&rsquo;s Silicon Labs CP210x USB console driver on this computer.
       </p>
+      {weakLogin && <div className="banner banner-error">{weakLogin}</div>}
       {checks.map((c, i) => (
         <div className="banner banner-warning" key={i}>
           {c}
