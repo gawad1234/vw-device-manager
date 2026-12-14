@@ -140,7 +140,8 @@ test('a template saved before monitoring existed still gets it, before the inter
     ...OPTS,
     monitoring: MON
   })
-  assert.ok(cfg.indexOf('logging host') < cfg.indexOf('interface 1/0/1'))
+  const log = cfg.indexOf('logging host')
+  assert.ok(log >= 0 && log < cfg.indexOf('interface 1/0/1'))
 })
 
 test('M4300 firmware 12 gets the three-step community, and PoE is opt-in', () => {
