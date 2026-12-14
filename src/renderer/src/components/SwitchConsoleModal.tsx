@@ -51,8 +51,11 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
     let port: SerialPortLike
     try {
       port = await serial.requestPort()
-    } catch {
-      return // picker cancelled
+    } catch (e) {
+      // NotFoundError = the picker was cancelled or found no ports (main already said so)
+      if ((e as Error).name !== 'NotFoundError')
+        setResult({ ok: false, text: (e as Error).message })
+      return
     }
     setBusy(true)
     setResult(null)

@@ -188,7 +188,12 @@ function DeviceModal({
           type="button"
           className="btn"
           title="Type this switch's generated config into it through its USB console"
-          onClick={() => setUsb(true)}
+          onClick={() => {
+            // The config is built from the saved device, not this form.
+            if (JSON.stringify(form) !== JSON.stringify(toForm(device))) {
+              setError('Save the device first: the switch is programmed from its saved details.')
+            } else setUsb(true)
+          }}
         >
           Program over USB…
         </button>

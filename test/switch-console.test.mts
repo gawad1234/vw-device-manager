@@ -22,6 +22,7 @@ function fakeSwitch(opts: { password?: string; morePage?: boolean } = {}) {
             ? name + '(Config)#'
             : name + '#'
   con = new SwitchConsole(async (text) => {
+    if (text === ' ') return void out('\rrow2\r\n' + prompt()) // --More-- answer, not typed
     for (const ch of text) {
       if (ch !== '\r') {
         line += ch
@@ -53,7 +54,6 @@ function fakeSwitch(opts: { password?: string; morePage?: boolean } = {}) {
       } else if (cmd === 'y') reply = '\r\nConfiguration Saved!\r\n'
       out(`${state === 'pass' || state === 'user' ? '' : cmd}\r\n${reply}${prompt()}`)
     }
-    if (text === ' ') out('\rrow2\r\n' + prompt())
   }, 500)
   return { con, typed, mode: () => state }
 }

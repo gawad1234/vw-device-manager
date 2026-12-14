@@ -14,6 +14,7 @@ export function consoleCommands(config: string): string[] {
 export function configChecks(config: string): string[] {
   return config
     .split(/\r?\n/)
+    .map((l) => l.trim())
     .filter((l) => l.startsWith('! CHECK: '))
     .map((l) => l.slice(9))
 }
