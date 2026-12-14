@@ -76,6 +76,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
     setDone(0)
     setLog('')
     stop.current = false
+    let readError = ''
     let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
     let writer: WritableStreamDefaultWriter<Uint8Array> | null = null
     try {
@@ -96,8 +97,9 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
             con.feed(text)
             setLog((l) => (l + text).slice(-20000))
           }
-        } catch {
-          // port closed
+        } catch (e) {
+          // cable pulled or port lost: the console then times out, and this says why
+          readError = `Lost the serial port: ${(e as Error).message}`
         }
       })()
 
@@ -125,7 +127,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
           (save ? 'Saved to the startup-config.' : 'Not saved: the switch loses it on restart.')
       })
     } catch (e) {
-      setResult({ ok: false, text: (e as Error).message })
+      setResult({ ok: false, text: readError || (e as Error).message })
     } finally {
       // each step on its own: after a cable pull any of them can throw
       await reader?.cancel().catch(() => {})

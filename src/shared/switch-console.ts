@@ -183,7 +183,10 @@ export class SwitchConsole {
   ): Promise<{ line: number; command: string; reply: string }[]> {
     const errors: { line: number; command: string; reply: string }[] = []
     for (let i = 0; i < commands.length; i++) {
-      if (opts.stopped?.()) throw new ConsoleError(`Stopped after line ${i} of ${commands.length}.`)
+      if (opts.stopped?.()) {
+        await this.leaveConfig().catch(() => {})
+        throw new ConsoleError(`Stopped after line ${i} of ${commands.length}. Nothing was saved.`)
+      }
       await this.send(commands[i])
       const seen = await this.next()
       if (seen !== 'cli') {
