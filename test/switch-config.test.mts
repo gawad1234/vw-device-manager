@@ -189,6 +189,7 @@ test('several logging servers, and a bad one is flagged', () => {
   assert.equal(cfg.match(/logging host/g)?.length, 2)
   assert.equal(cfg.match(/logging syslog/g)?.length, 1)
   assert.match(cfg, /! CHECK: Logging server "nope"/)
+  assert.doesNotMatch(cfg, /nope is outside/)
 })
 
 test('crew copies leave the community out without raising a false alarm', () => {

@@ -133,6 +133,7 @@ export class SwitchConsole {
     let sentEnable = false
     let changing = 0
     let relogin = false
+    let sentPass = false
     for (let i = 0; i < 16; i++) {
       const seen = await this.next()
       const tail = this.tail()
@@ -142,6 +143,7 @@ export class SwitchConsole {
           relogin = true
           changing = 0
           sentUser = false
+          sentPass = false
         }
         if (sentUser)
           throw new ConsoleError(
@@ -165,6 +167,11 @@ export class SwitchConsole {
         await this.send(newPassword)
       } else if (seen === 'pass') {
         // after `enable` it's the enable password, which is blank on a reset switch
+        if (!sentEnable && sentPass)
+          throw new ConsoleError(
+            'The switch refused that login. Check the user name and password it has now.'
+          )
+        if (!sentEnable) sentPass = true
         await this.send(sentEnable ? '' : relogin ? newPassword : password)
       } else if (seen === 'yesno') {
         await this.send('n')

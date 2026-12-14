@@ -163,6 +163,14 @@ test('M4300: logs in again with the new password after the forced change', async
   assert.deepEqual(sw.typed.slice(3, 7), ['LongEnough1', 'LongEnough1', 'admin', 'LongEnough1'])
 })
 
+test('a password asked again on its own is a refused login, not a loop', async () => {
+  const sw = fakeSwitch({ password: 'pw' })
+  // a switch that re-asks "Password:" after a wrong one, without going back to User:
+  const feed = sw.con.feed.bind(sw.con)
+  sw.con.feed = (t: string) => feed(t.replace(/User:$/, 'Password:'))
+  await assert.rejects(sw.con.login('admin', 'wrong'), /refused that login/)
+})
+
 test('M4350 password rules', () => {
   assert.match(passwordProblem('password1234')!, /3 of/)
   assert.match(passwordProblem('Pa1')!, /8 to 64/)

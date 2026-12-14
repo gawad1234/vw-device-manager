@@ -335,7 +335,7 @@ export function generateSwitchConfig(
     // Logs need a route out: nothing in this config gives the switch a gateway.
     if (sub) {
       for (const ip of logServerList(opts.monitoring)) {
-        if (ipInCidr(ip, sub.cidr) === false) {
+        if (isValidIpv4(ip) && ipInCidr(ip, sub.cidr) === false) {
           notes.push(
             `Logging server ${ip} is outside ${cliText(sub.name)} (${sub.cidr}), so the switch needs a route to reach it.`
           )
