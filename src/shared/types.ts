@@ -767,6 +767,31 @@ export interface ScheduleMeta {
   phases: Record<string, string>
 }
 
+/** A test pattern image for an LED wall or a projector (per show). */
+export interface TestPattern {
+  id: number
+  name: string
+  kind: 'wall' | 'projector'
+  /** projector only: the signal resolution */
+  width: number
+  height: number
+  /** wall only, from here to tilesPerPort: tile counts, pixels per tile and the planned data route */
+  cols: number
+  rows: number
+  tileWidth: number
+  tileHeight: number
+  /** the first tile's corner, seen from the front */
+  start: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+  direction: 'columns' | 'rows'
+  snake: boolean
+  tilesPerPort: number
+  showRoute: boolean
+  showTileLabels: boolean
+  showName: boolean
+}
+
+export type TestPatternInput = Omit<TestPattern, 'id'>
+
 export interface Truck {
   id: number
   name: string
@@ -982,6 +1007,12 @@ export interface VwDeviceManagerApi {
     trips: () => Promise<TruckTrip[]>
     saveTrip: (id: number | null, input: TruckTripInput) => Promise<TruckTrip>
     removeTrip: (id: number) => Promise<void>
+  }
+  /** LED wall and projector test patterns (per show). */
+  testPatterns: {
+    list: () => Promise<TestPattern[]>
+    save: (id: number | null, input: TestPatternInput) => Promise<TestPattern>
+    remove: (id: number) => Promise<void>
   }
   /** Lighting fixtures (per show). Which fixtures exist comes from the drawing. */
   fixtures: {

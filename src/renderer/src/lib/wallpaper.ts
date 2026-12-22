@@ -8,6 +8,16 @@ export interface WallpaperInput {
   computerName: string
 }
 
+/** A name that works in a file name on Mac and Windows. */
+export function fileSafe(name: string): string {
+  return (
+    name
+      .trim()
+      .replace(/[^A-Za-z0-9._-]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'x'
+  )
+}
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()

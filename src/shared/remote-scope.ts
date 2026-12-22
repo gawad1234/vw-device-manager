@@ -39,6 +39,7 @@ const READ = new Set([
   'paperwork:list',
   'paperwork:records',
   'songs:list',
+  'testPatterns:list',
   'timecode:getSettings'
 ])
 

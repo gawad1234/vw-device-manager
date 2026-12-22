@@ -36,9 +36,9 @@ The app is **not code-signed** yet (that costs money we're skipping during the b
 
 Everything lives in **projects** — one `.vwdm` file per show, kept next to its `.vwx` drawing. Use the project menu at the bottom of the sidebar to make a new one, open another, or save a copy. The sidebar groups pages by job, and a **Prep / Program / Show** filter at its top picks how much of the app you see:
 
-- **Prep** — building the show: the pages below, except Timecode and Status.
+- **Prep** — building the show: the pages below, except Timecode, sACN, Status and Test patterns.
 - **Program** — at the lighting desk: **Timecode**, **Fixtures**, **Universes** and **sACN**. A ▶ appears on the button while a song is playing.
-- **Show** — running live: **Show › Status**, plus Devices, Configs and Patching.
+- **Show** — running live: **Status** and **Test patterns**, plus Devices, Configs and Patching.
 
 **Network**
 - **Devices** — every piece of gear, its ports, IPs, VLANs, MAC, type and location (Details / Ports / Connections tabs); the list shows each device's main VLAN and IP. Switches get management/OOB IPs, VLAN-only ports, LAGs and a generated NETGEAR config, including SNMP and syslog for your monitoring PC. The app warns about duplicate IPs and IPs outside their subnet. The **IP sheet** view edits every IP and VLAN in one spreadsheet (paste a column from Excel). **Import ShowSandbox…** brings in a show planned in ShowSandbox: devices, network ports and IPs, cables and patching circuits. **Provisioning checklists** print a setup sheet per device with only the steps that apply to it (IPs per port, software, rack position…), from a step list you edit in Settings.
@@ -59,6 +59,7 @@ Everything lives in **projects** — one `.vwdm` file per show, kept next to its
 
 **Show** *(beta, Show mode)*
 - **Status** — pings every device that has a main IP every 30 seconds and shows who is online and who is missing, with each device's config one click away.
+- **Test patterns** — PNGs at the exact pixel size of an LED wall (tile borders, tile numbers, the wall's name and the planned cable route per processor port) or a projector (grid, center cross, circle).
 
 **Paperwork**
 - **Orders** — shop orders with equipment + cables, tracking **ordered vs. received**. Import from the drawing, paste from Excel, auto-add kits, and export **pull orders** and **receiving checklists** (PDF/Excel/CSV) in your own **export formats** — columns, header text, widths, text size, and a ready-made **Equipment list** layout with Old/New qty and a Balance column.

@@ -1,12 +1,8 @@
 import { useState } from 'react'
 import type { Device, WallpaperDisplay } from '../../../shared/types'
-import { renderWallpaper, renderCombinedWallpaper } from '../lib/wallpaper'
+import { fileSafe, renderWallpaper, renderCombinedWallpaper } from '../lib/wallpaper'
 
 const BLANK_DISPLAY: WallpaperDisplay = { width: 1920, height: 1080, black: false }
-
-function fileSafe(name: string): string {
-  return name.trim().replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '') || 'x'
-}
 
 interface Props {
   device: Device

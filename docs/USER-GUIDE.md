@@ -25,6 +25,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [Timecode (Eos)](#timecode)
 - [sACN monitor](#sacn)
 - [Show status](#show-status)
+- [Test patterns](#test-patterns)
 - [Patching](#patching)
 - [Orders](#orders)
   - [Auto-add kits](#auto-add-kits)
@@ -39,7 +40,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [Syncing to Vectorworks](#syncing-to-vectorworks)
 - [Troubleshooting](#troubleshooting)
 
-The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Three more pages, **Timecode**, **sACN** and **Show status**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
+The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Four more pages, **Timecode**, **sACN**, **Show status** and **Test patterns**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
 
 ---
 
@@ -56,9 +57,9 @@ The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Pr
 
 At the top of the sidebar a **Prep / Program / Show** filter picks which pages the sidebar lists. Pick one with a click or the arrow keys. The app remembers your choice.
 
-- **Prep** — building the show. Every page in the groups above, except Timecode, sACN and Show status.
+- **Prep** — building the show. Every page in the groups above, except Timecode, sACN, Show status and Test patterns.
 - **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn). A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
-- **Show** — running live: [Show status](#show-status), Devices, Configs and Patching.
+- **Show** — running live: [Show status](#show-status), [Test patterns](#test-patterns), Devices, Configs and Patching.
 
 If something opens a page the current mode doesn't list, the app switches mode and says so.
 
@@ -387,6 +388,24 @@ If another program on this computer already holds the sACN port (5568), the page
 - Type a name, IP or MAC in **Pull up a config** to narrow the list, then click **Config…** on a row to open that device.
 
 The pings are ordinary ping requests to addresses already in the project. See the [Privacy Policy](PRIVACY.md).
+
+---
+
+## Test patterns
+
+**Show › Test patterns** makes PNG images at the exact pixel size of an LED wall or a projector, to play from your media server. Click **+ Add pattern**, fill it in while the preview updates, then **Save & export PNG…**. **Export all PNGs…** on the page saves every pattern in the show to one folder.
+
+**LED wall** — enter the wall's name, tiles across and down, and pixels per tile (from the tile's spec sheet). The image shows every tile's border, its column and row, the wall's name and the planned cable route:
+
+- **Data starts at** is the first tile's corner, **looking at the front of the wall**. The crew cabling from behind sees left and right swapped.
+- **Cable runs along** columns or rows. **Snake back and forth** turns around at the end of each line; with it off, every line runs the same way.
+- **Tiles per port** splits the route. Each processor port gets its own color, a circle on its first tile, and a place number on each tile (**P2-5** is the fifth tile on port 2). When a port feeds whole columns (or rows), every port starts from the same edge.
+
+The route is the **plan**. The image can't tell how the wall was really cabled, but a tile showing the wrong number or a broken border means the processor's map doesn't match the plan. Walls are plain rectangles; for gaps, odd shapes or a wall over 16,384 pixels on a side, make one pattern per section.
+
+**Projector** — enter the resolution you send it, and type its name or pick one of the show's projectors. The image has an edge border, a grid of even squares, a red center cross, diagonals and a circle, which looks round only when the picture isn't stretched.
+
+Untick **Name**, **Tile numbers** or **Cable route** to leave that layer out.
 
 ---
 

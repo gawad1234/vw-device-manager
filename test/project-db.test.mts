@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { dbAll, dbRun, getCurrentDbPath, openDb, withTx } from '../src/main/db.ts'
 import * as repo from '../src/main/repository.ts'
+import { NEW_PATTERN } from '../src/shared/test-pattern.ts'
 import type { OrderItem } from '../src/shared/types.ts'
 
 const dir = mkdtempSync(join(tmpdir(), 'vwdm-db-'))
@@ -26,6 +27,15 @@ function legacyProject(path: string): void {
   `)
   db.close()
 }
+
+test('test patterns are saved, updated and removed', async () => {
+  await openDb(file('patterns.vwdm'))
+  const saved = repo.saveTestPattern(null, { ...NEW_PATTERN, name: 'USC' })
+  repo.saveTestPattern(saved.id, { ...saved, cols: 20 })
+  assert.deepEqual(repo.listTestPatterns(), [{ ...saved, cols: 20 }])
+  repo.deleteTestPattern(saved.id)
+  assert.deepEqual(repo.listTestPatterns(), [])
+})
 
 test('upgrading an old project keeps every port', async () => {
   const path = file('old.vwdm')

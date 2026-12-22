@@ -127,6 +127,13 @@ function paths(name: string): React.JSX.Element {
       return <path d="M2 12h3M19 12h3M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" />
     case 'showstatus':
       return <path d="M2 12h4l3-8 6 16 3-8h4" />
+    case 'testpatterns':
+      return (
+        <>
+          <rect x="3" y="4" width="18" height="16" rx="1" />
+          <path d="M9 4v16M15 4v16M3 12h18" />
+        </>
+      )
     case 'settings':
       return (
         <>

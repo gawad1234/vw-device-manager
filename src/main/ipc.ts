@@ -54,6 +54,7 @@ import type {
   CableInput,
   CableTypeInput,
   DeviceInput,
+  TestPatternInput,
   WallpaperConfig,
   ExportOptions,
   HostConfigInput,
@@ -186,6 +187,11 @@ export function registerIpcHandlers(): void {
     if (!db) throw new Error('Open a project first.')
     return audioDirFor(db)
   }
+  handle('testPatterns:list', () => repo.listTestPatterns())
+  handle('testPatterns:save', (_e, id: number | null, input: TestPatternInput) =>
+    repo.saveTestPattern(id, input)
+  )
+  handle('testPatterns:remove', (_e, id: number) => repo.deleteTestPattern(id))
   handle('songs:list', () => repo.listSongs())
   handle('songs:pick', async () => {
     const res = await dialog.showOpenDialog({
@@ -339,12 +345,12 @@ export function registerIpcHandlers(): void {
     return res.filePath
   })
 
-  // Save generated wallpaper PNGs to a folder the user picks.
+  // Save generated PNGs (wallpapers, test patterns) to a folder the user picks.
   handle(
     'wallpapers:save',
     async (_e, files: { name: string; dataUrl: string }[]): Promise<number> => {
       const res = await dialog.showOpenDialog({
-        title: 'Save wallpapers to folder',
+        title: 'Save images to folder',
         properties: ['openDirectory', 'createDirectory']
       })
       if (res.canceled || !res.filePaths[0]) return -1

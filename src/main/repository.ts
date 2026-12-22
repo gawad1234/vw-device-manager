@@ -25,6 +25,8 @@ import type {
   OrderExportFormatInput,
   OrderKit,
   KitAddon,
+  TestPattern,
+  TestPatternInput,
   WallpaperConfig,
   ProjectorConfig,
   CrewAssignment,
@@ -1233,7 +1235,7 @@ export function mergeCircuits(
 // ---- Crew + trucking schedule (per show) ---------------------------------
 // Rows are {id, data_json}; these three helpers serve all three tables.
 
-type JsonTable = 'crew_assignments' | 'trucks' | 'truck_trips' | 'fixtures' | 'songs'
+type JsonTable = 'crew_assignments' | 'trucks' | 'truck_trips' | 'fixtures' | 'songs' | 'test_patterns'
 
 function listJsonRows<T>(table: JsonTable): T[] {
   return queryAll(`SELECT id, data_json FROM ${table} ORDER BY id`).map(
@@ -1306,6 +1308,13 @@ export function getLightingSettings(): LightingSettings {
 export function setLightingSettings(settings: LightingSettings): void {
   setProjectMeta('lighting', JSON.stringify(settings))
 }
+
+// ---- Test patterns (per show) --------------------------------------------
+
+export const listTestPatterns = (): TestPattern[] => listJsonRows('test_patterns')
+export const saveTestPattern = (id: number | null, input: TestPatternInput): TestPattern =>
+  saveJsonRow<TestPattern>('test_patterns', id, input)
+export const deleteTestPattern = (id: number): void => deleteJsonRow('test_patterns', id)
 
 // ---- Timecode songs (per show) -------------------------------------------
 
