@@ -6,7 +6,7 @@ import TestPatternModal from '../components/TestPatternModal'
 import { fileSafe } from '../lib/wallpaper'
 import { renderTestPattern } from '../lib/testPattern'
 
-/** Show › Test patterns: PNGs for LED walls (tiles, planned cable route, name) and projectors. */
+/** Program › Test patterns: PNGs for LED walls (tiles, planned cable route, name) and projectors. */
 function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element {
   const [patterns, setPatterns] = useState<TestPattern[]>([])
   const [edit, setEdit] = useState<TestPattern | 'new' | null>(null)

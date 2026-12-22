@@ -131,17 +131,11 @@ const MODE_NAV: Record<Mode, NavGroup[]> = {
         ['universes', 'Universes'],
         ['sacn', 'sACN']
       ]
-    }
+    },
+    { key: 'video', label: 'Video', items: [['testpatterns', 'Test patterns']] }
   ],
   show: [
-    {
-      key: 'show',
-      label: 'Show',
-      items: [
-        ['showstatus', 'Status'],
-        ['testpatterns', 'Test patterns']
-      ]
-    },
+    { key: 'show', label: 'Show', items: [['showstatus', 'Status']] },
     {
       key: 'network',
       label: 'Network',

@@ -95,7 +95,7 @@ workspace context and the cross-machine handoff log — check those first.
   (`src/shared/types.ts`) to the renderer via `contextBridge`.
 - **Renderer** (`src/renderer/src/`): React UI — `App.tsx` shell with a data-driven
   `NAV` (Network, Cables, Lighting, Paperwork, Schedule, Packing) and `MODE_NAV` per mode
-  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN; Show = Status/Test patterns/Devices/Configs/Patching;
+  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN + Video: Test patterns; Show = Status/Devices/Configs/Patching;
   mode in localStorage `app.mode`). `components/Sidebar.tsx` (+ `Icon.tsx`) is the whole
   shell: mode filter at the top (▶ badge while timecode plays), icon nav, collapsible to an
   80px rail (`sidebar.collapsed`), Show Server + update cards and the project menu

@@ -58,8 +58,8 @@ The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Pr
 At the top of the sidebar a **Prep / Program / Show** filter picks which pages the sidebar lists. Pick one with a click or the arrow keys. The app remembers your choice.
 
 - **Prep** — building the show. Every page in the groups above, except Timecode, sACN, Show status and Test patterns.
-- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn). A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
-- **Show** — running live: [Show status](#show-status), [Test patterns](#test-patterns), Devices, Configs and Patching.
+- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn), plus [Test patterns](#test-patterns) under **Video**. A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
+- **Show** — running live: [Show status](#show-status), Devices, Configs and Patching.
 
 If something opens a page the current mode doesn't list, the app switches mode and says so.
 
@@ -393,7 +393,7 @@ The pings are ordinary ping requests to addresses already in the project. See th
 
 ## Test patterns
 
-**Show › Test patterns** makes PNG images at the exact pixel size of an LED wall or a projector, to play from your media server. Click **+ Add pattern**, fill it in while the preview updates, then **Save & export PNG…**. **Export all PNGs…** on the page saves every pattern in the show to one folder.
+**Program › Video › Test patterns** makes PNG images at the exact pixel size of an LED wall or a projector, to play from your media server. Click **+ Add pattern**, fill it in while the preview updates, then **Save & export PNG…**. **Export all PNGs…** on the page saves every pattern in the show to one folder.
 
 **LED wall** — enter the wall's name, tiles across and down, and pixels per tile (from the tile's spec sheet). The image shows every tile's border, its column and row, the wall's name and the planned cable route:
 
