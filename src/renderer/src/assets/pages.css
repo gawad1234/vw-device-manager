@@ -177,6 +177,30 @@
 .pattern-preview {
   display: block;
   max-width: 100%;
-  max-height: 46vh;
+  max-height: 62vh;
   margin: 14px auto 8px;
+}
+.pattern-preview.is-drawing {
+  cursor: crosshair;
+  touch-action: none;
+}
+.pattern-editor {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .pattern-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pattern-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pattern-tools [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
 }

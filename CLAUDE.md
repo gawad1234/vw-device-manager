@@ -180,7 +180,8 @@ workspace context and the cross-machine handoff log — check those first.
   {[n]: {deviceId, label}}}`; `lightingVw` = the last Vectorworks field list/header/universe table.
   `library.json` → `fixtureTypes` (`{name, modes: [{name, footprint}]}`, shared).
 - **Test patterns** (per show): `test_patterns` table (`{id, data_json}`, `TestPattern`). `shared/test-pattern.ts`
-  = size, validation and `wallRoute` (tiles per port in cable order, seen from the front); drawing is
+  = size, validation, `wallRoute` (automatic tiles per port in cable order, seen from the front) and the hand-drawn
+  runs (`dataRuns` when `dataByHand`, `powerRuns`; `addTile`/`undoTile`); drawing is
   `renderer lib/testPattern.ts` (canvas); PNGs are saved through `wallpapers:save`.
 - **Paperwork templates:** `library.json` → `paperwork` (`PaperworkTemplate[]`, null = never
   saved; v2.9.0's `lightingReports` is read once and migrated). `src/shared/paperwork.ts`: sources

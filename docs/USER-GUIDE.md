@@ -395,17 +395,24 @@ The pings are ordinary ping requests to addresses already in the project. See th
 
 **Program › Video › Test patterns** makes PNG images at the exact pixel size of an LED wall or a projector, to play from your media server. Click **+ Add pattern**, fill it in while the preview updates, then **Save & export PNG…**. **Export all PNGs…** on the page saves every pattern in the show to one folder.
 
-**LED wall** — enter the wall's name, tiles across and down, and pixels per tile (from the tile's spec sheet). The image shows every tile's border, its column and row, the wall's name and the planned cable route:
+**LED wall** — enter the wall's name, tiles across and down, and pixels per tile (from the tile's spec sheet). The image shows every tile's border, its column and row, the wall's name, the data runs in white and the power runs in yellow.
 
-- **Data starts at** is the first tile's corner, **looking at the front of the wall**. The crew cabling from behind sees left and right swapped.
-- **Cable runs along** columns or rows. **Snake back and forth** turns around at the end of each line; with it off, every line runs the same way.
-- **Tiles per port** splits the route. Each processor port gets its own color, a circle on its first tile, and a place number on each tile (**P2-5** is the fifth tile on port 2). When a port feeds whole columns (or rows), every port starts from the same edge.
+**Data route** is either worked out for you or drawn by hand:
 
-The route is the **plan**. The image can't tell how the wall was really cabled, but a tile showing the wrong number or a broken border means the processor's map doesn't match the plan. Walls are plain rectangles; for gaps, odd shapes or a wall over 16,384 pixels on a side, make one pattern per section.
+- **Worked out from the settings below** — **Data starts at** is the first tile's corner, **looking at the front of the wall**. **Cable runs along** columns or rows, and **Snake back and forth** turns around at the end of each line. **Tiles per port** splits the route; when a port feeds whole columns (or rows), every port starts from the same edge.
+- **Drawn by hand** — click **Draw data runs**, then click or drag across the tiles in cable order. **New run** starts the next port, **Undo tile** steps back, and clicking a run's last tile carries on with that run. The name and logos hide while you draw. Your drawing is kept if you switch back to the worked-out route.
+
+**Draw power runs** works the same way. A tile can be in one data run and one power run. The page says how many tiles still have no run.
+
+Each data run (processor port) gets its own tile color. A white circle (**P2**) or yellow square (**PW2**) marks a run's first tile, and each tile shows its place in the run: **P2-5** in white is the fifth tile on port 2, **2-5** in yellow is the fifth tile on power run 2.
+
+The runs are the **plan**, seen from the front; a crew cabling from behind sees left and right swapped. The image can't tell how the wall was really cabled, but a tile showing the wrong number or a broken border means the processor's map doesn't match the plan. Walls are plain rectangles; for a wall over 16,384 pixels on a side, make one pattern per section.
 
 **Projector** — enter the resolution you send it, and type its name or pick one of the show's projectors. The image has an edge border, a grid of even squares, a red center cross, diagonals and a circle, which looks round only when the picture isn't stretched.
 
-Untick **Name**, **Tile numbers** or **Cable route** to leave that layer out.
+**Logos** — the show logo sits above the name and your company logo at the bottom center, both from **Settings**. A dark logo gets a light plate behind it.
+
+Untick any layer (name, tile numbers, data runs, power runs, either logo) to leave it out. The name and logos cover some tiles, so export a second image without them when you need to read every tile.
 
 ---
 

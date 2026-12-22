@@ -33,6 +33,10 @@ test('test patterns are saved, updated and removed', async () => {
   const saved = repo.saveTestPattern(null, { ...NEW_PATTERN, name: 'USC' })
   repo.saveTestPattern(saved.id, { ...saved, cols: 20 })
   assert.deepEqual(repo.listTestPatterns(), [{ ...saved, cols: 20 }])
+  // one saved before logos and hand-drawn runs existed still opens
+  const old = repo.saveTestPattern(null, { ...NEW_PATTERN, powerRuns: undefined } as never)
+  assert.deepEqual(repo.listTestPatterns()[1].powerRuns, [])
+  repo.deleteTestPattern(old.id)
   repo.deleteTestPattern(saved.id)
   assert.deepEqual(repo.listTestPatterns(), [])
 })

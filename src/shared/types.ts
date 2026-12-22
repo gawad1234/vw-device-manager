@@ -767,6 +767,12 @@ export interface ScheduleMeta {
   phases: Record<string, string>
 }
 
+/** A tile of an LED wall, counted from 0 at the top left, seen from the front. */
+export interface WallTile {
+  col: number
+  row: number
+}
+
 /** A test pattern image for an LED wall or a projector (per show). */
 export interface TestPattern {
   id: number
@@ -785,9 +791,17 @@ export interface TestPattern {
   direction: 'columns' | 'rows'
   snake: boolean
   tilesPerPort: number
+  /** true: the data route is `dataRuns`, not worked out from start / direction / snake / tilesPerPort */
+  dataByHand: boolean
+  /** hand-drawn runs: the tiles of each run in cable order */
+  dataRuns: WallTile[][]
+  powerRuns: WallTile[][]
   showRoute: boolean
+  showPower: boolean
   showTileLabels: boolean
   showName: boolean
+  showShowLogo: boolean
+  showCompanyLogo: boolean
 }
 
 export type TestPatternInput = Omit<TestPattern, 'id'>

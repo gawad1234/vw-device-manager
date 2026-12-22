@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Device, TestPattern } from '../../../shared/types'
-import { patternSize, wallRoute } from '../../../shared/test-pattern'
+import { dataRoute, patternSize, powerRoute } from '../../../shared/test-pattern'
 import PageHeader from '../components/PageHeader'
 import TestPatternModal from '../components/TestPatternModal'
 import { fileSafe } from '../lib/wallpaper'
-import { renderTestPattern } from '../lib/testPattern'
+import { loadLogos, renderTestPattern } from '../lib/testPattern'
 
 /** Program › Test patterns: PNGs for LED walls (tiles, planned cable route, name) and projectors. */
 function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element {
@@ -20,6 +20,7 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
   async function exportPngs(list: TestPattern[]): Promise<void> {
     setNote('')
     try {
+      const logos = await loadLogos()
       const used = new Set<string>()
       const files = list.map((p) => {
         const { width, height } = patternSize(p)
@@ -27,7 +28,7 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
         let name = base
         for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base}_${n}`
         used.add(name.toLowerCase())
-        return { name: `${name}.png`, dataUrl: renderTestPattern(p) }
+        return { name: `${name}.png`, dataUrl: renderTestPattern(p, logos) }
       })
       const n = await window.api.wallpapers.save(files)
       if (n >= 0) setNote(`Saved ${n} test pattern${n === 1 ? '' : 's'} to the chosen folder.`)
@@ -41,7 +42,7 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
       <PageHeader
         title="Test patterns"
         count={patterns.length}
-        description="Images at the exact pixel size of an LED wall or projector, to play from your media server. Walls show every tile’s border, the wall’s name and the planned cable route, seen from the front."
+        description="Images at the exact pixel size of an LED wall or projector, to play from your media server. Walls show every tile’s border, the wall’s name and the planned data and power runs, seen from the front."
         secondary={
           <button
             className="btn"
@@ -65,13 +66,14 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
             <th>For</th>
             <th>Pixels</th>
             <th>Tiles</th>
-            <th>Ports</th>
+            <th>Data runs</th>
+            <th>Power runs</th>
           </tr>
         </thead>
         <tbody>
           {patterns.length === 0 && (
             <tr>
-              <td colSpan={5} className="empty-cell">
+              <td colSpan={6} className="empty-cell">
                 No test patterns yet. Add one for each LED wall or projector.
               </td>
             </tr>
@@ -87,7 +89,8 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
                   {width} × {height}
                 </td>
                 <td className="mono">{wall ? `${p.cols} × ${p.rows}` : ''}</td>
-                <td className="mono">{wall ? wallRoute(p).length : ''}</td>
+                <td className="mono">{wall ? dataRoute(p).length : ''}</td>
+                <td className="mono">{wall ? powerRoute(p).length : ''}</td>
               </tr>
             )
           })}

@@ -27,7 +27,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
-async function loadOrNull(src: string | null): Promise<HTMLImageElement | null> {
+export async function loadOrNull(src: string | null): Promise<HTMLImageElement | null> {
   if (!src) return null
   try {
     return await loadImage(src)

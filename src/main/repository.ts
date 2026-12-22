@@ -1,5 +1,6 @@
 import { dbAll, dbGet, dbRun, lastInsertRowId, withTx } from './db'
 import { isValidIpv4, ipInCidr, parseCidr } from '../shared/ip-utils'
+import { NEW_PATTERN } from '../shared/test-pattern'
 import type {
   Song,
   TimecodeSettings,
@@ -1311,7 +1312,9 @@ export function setLightingSettings(settings: LightingSettings): void {
 
 // ---- Test patterns (per show) --------------------------------------------
 
-export const listTestPatterns = (): TestPattern[] => listJsonRows('test_patterns')
+// Patterns saved before a field existed get its default.
+export const listTestPatterns = (): TestPattern[] =>
+  listJsonRows<TestPattern>('test_patterns').map((p) => ({ ...NEW_PATTERN, ...p }))
 export const saveTestPattern = (id: number | null, input: TestPatternInput): TestPattern =>
   saveJsonRow<TestPattern>('test_patterns', id, input)
 export const deleteTestPattern = (id: number): void => deleteJsonRow('test_patterns', id)
