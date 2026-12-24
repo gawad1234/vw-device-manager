@@ -414,6 +414,11 @@ The runs are the **plan**, seen from the front; a crew cabling from behind sees 
 
 Untick any layer (name, tile numbers, data runs, power runs, either logo) to leave it out. The name and logos cover some tiles, so export a second image without them when you need to read every tile.
 
+**Scan-line video** — tick **Horizontal scan line** (moves top to bottom), **Vertical scan line** (moves left to right) or both, and set **Video length**. The preview moves at the video's speed. **Save & export video…** writes an MP4 at the exact pixel size: 60 frames a second, one full pass, and it loops without a jump. Tiles that lag, freeze or sit in the wrong place show up as a break in the line. Set the media server's output to 60 too, or the line will stutter even on a healthy wall.
+
+- Videos are H.264, or H.265 for sizes H.264 can't do when this computer can make it. If it can't make a wall that big, the app says so; make one pattern per section.
+- Video needs an even number of pixels each way, and it softens thin colored lines slightly. Judge pixel mapping and color from the PNG.
+
 ---
 
 ## Patching

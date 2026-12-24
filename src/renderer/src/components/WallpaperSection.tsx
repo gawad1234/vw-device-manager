@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Device, WallpaperDisplay } from '../../../shared/types'
+import type { Device, ImageFile, WallpaperDisplay } from '../../../shared/types'
 import { fileSafe, renderWallpaper, renderCombinedWallpaper } from '../lib/wallpaper'
 
 const BLANK_DISPLAY: WallpaperDisplay = { width: 1920, height: 1080, black: false }
@@ -63,7 +63,7 @@ function WallpaperSection({ device, onChanged }: Props): React.JSX.Element {
         window.api.showName.get()
       ])
       const base = `${fileSafe(showName || 'Show')}_${fileSafe(device.name)}`
-      const files: { name: string; dataUrl: string }[] = []
+      const files: ImageFile[] = []
       if (combined) {
         const dataUrl = await renderCombinedWallpaper(
           displays,
@@ -74,7 +74,7 @@ function WallpaperSection({ device, onChanged }: Props): React.JSX.Element {
         )
         const totalW = displays.reduce((s, d) => s + d.width, 0)
         const maxH = Math.max(...displays.map((d) => d.height))
-        files.push({ name: `${base}_combined_${totalW}x${maxH}.png`, dataUrl })
+        files.push({ name: `${base}_combined_${totalW}x${maxH}.png`, data: dataUrl })
       } else {
         for (let i = 0; i < displays.length; i++) {
           const d = displays[i]
@@ -87,7 +87,7 @@ function WallpaperSection({ device, onChanged }: Props): React.JSX.Element {
           })
           files.push({
             name: `${base}_D${i + 1}_${d.width}x${d.height}${d.black ? '_black' : ''}.png`,
-            dataUrl
+            data: dataUrl
           })
         }
       }

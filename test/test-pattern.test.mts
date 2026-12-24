@@ -5,8 +5,12 @@ import {
   dataRoute,
   NEW_PATTERN,
   patternProblem,
+  paintI420,
   patternSize,
+  scanRects,
+  toI420,
   undoTile,
+  videoProblem,
   wallRoute,
   type Drawing
 } from '../src/shared/test-pattern.ts'
@@ -67,4 +71,42 @@ test('hand-drawn runs replace the automatic route, and tiles off the wall are le
   const p = { ...wall, dataByHand: true, tilesPerPort: 0, dataRuns: [[tile('00'), tile('50')]] }
   assert.deepEqual(dataRoute(p), [[tile('00')]])
   assert.equal(patternProblem(p), null)
+})
+
+test('videos need a scan line, a sane length and even pixels', () => {
+  const v = { ...wall, scanVertical: true }
+  assert.equal(videoProblem(v), null)
+  assert.match(videoProblem(wall)!, /scan line first/)
+  assert.match(videoProblem({ ...v, loopSeconds: 0 })!, /1 to 60/)
+  assert.match(videoProblem({ ...v, cols: 3, tileWidth: 125 })!, /even number/)
+})
+
+test('scan lines cross the whole wall and wrap around its edges', () => {
+  const v = { ...wall, scanHorizontal: true } // 576 × 384, line 3 px
+  const white = (at: number): unknown =>
+    scanRects(v, at)
+      .filter((r) => r.white)
+      .map((r) => [r.y, r.height])
+  assert.deepEqual(white(0), [[0, 3]])
+  assert.deepEqual(white(0.5), [[192, 3]])
+  assert.deepEqual(white(383 / 384), [
+    [0, 2],
+    [383, 1]
+  ])
+})
+
+test('video colors are limited-range BT.709', () => {
+  const px = (r: number, g: number, b: number): number[] => [
+    ...toI420(new Uint8ClampedArray(Array(4).fill([r, g, b, 255]).flat()), 2, 2)
+  ]
+  assert.deepEqual(px(0, 0, 0), [16, 16, 16, 16, 128, 128])
+  assert.deepEqual(px(255, 255, 255), [235, 235, 235, 235, 128, 128])
+  assert.deepEqual(px(255, 0, 0), [63, 63, 63, 63, 102, 240])
+  const planes = toI420(new Uint8ClampedArray(4 * 4 * 4).fill(100), 4, 4)
+  const before = [...planes]
+  paintI420(planes, 4, 4, { x: 2, y: 0, width: 2, height: 1, white: true })
+  assert.deepEqual(
+    [...planes].map((v, i) => (v === before[i] ? -1 : i)).filter((i) => i >= 0),
+    [2, 3]
+  )
 })

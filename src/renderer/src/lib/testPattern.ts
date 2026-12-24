@@ -1,5 +1,12 @@
 import type { TestPatternInput, WallTile } from '../../../shared/types'
-import { dataRoute, patternSize, powerRoute } from '../../../shared/test-pattern'
+import {
+  dataRoute,
+  paintI420,
+  patternSize,
+  powerRoute,
+  scanRects,
+  toI420
+} from '../../../shared/test-pattern'
 import { loadOrNull } from './wallpaper'
 
 type Ctx = CanvasRenderingContext2D
@@ -272,8 +279,15 @@ export function drawPreview(
   draw(ctx, p, logos, 1 / scale)
 }
 
-/** The pattern as a PNG data URL at its exact pixel size. */
-export function renderTestPattern(p: TestPatternInput, logos: Logos): string {
+/** Draw the scan lines `at` 0–1 of the way through the loop. */
+export function drawScanLines(ctx: Ctx, p: TestPatternInput, at: number): void {
+  for (const r of scanRects(p, at)) {
+    ctx.fillStyle = r.white ? '#ffffff' : '#000000'
+    ctx.fillRect(r.x, r.y, r.width, r.height)
+  }
+}
+
+function patternCanvas(p: TestPatternInput, logos: Logos): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   const { width, height } = patternSize(p)
   canvas.width = width
@@ -281,7 +295,71 @@ export function renderTestPattern(p: TestPatternInput, logos: Logos): string {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('no canvas context')
   draw(ctx, p, logos, 1)
+  return canvas
+}
+
+/** The pattern as a PNG data URL at its exact pixel size. */
+export function renderTestPattern(p: TestPatternInput, logos: Logos): string {
+  const canvas = patternCanvas(p, logos)
   const url = canvas.toDataURL('image/png')
-  if (!url.startsWith('data:image/png')) throw new Error(`${width} × ${height} px is too big.`)
+  if (!url.startsWith('data:image/png'))
+    throw new Error(`${canvas.width} × ${canvas.height} px is too big.`)
   return url
+}
+
+const VIDEO_FPS = 60
+
+/** One loop of the moving scan lines as an MP4 at the pattern's exact pixel size (see videoProblem). */
+export async function renderTestVideo(
+  p: TestPatternInput,
+  logos: Logos,
+  onProgress: (done: number) => void
+): Promise<{ data: Uint8Array; codec: string }> {
+  const {
+    BufferTarget,
+    getFirstEncodableVideoCodec,
+    Mp4OutputFormat,
+    Output,
+    Quality,
+    VideoSample,
+    VideoSampleSource
+  } = await import('mediabunny')
+  const still = patternCanvas(p, logos)
+  const { width, height } = still
+  const bitrate = Math.round(width * height * VIDEO_FPS * 0.15)
+  const quality = new Quality({ bitrate })
+  // H.264 plays nearly everywhere but stops around 4096 px; H.265 goes further where this computer has it
+  const codec = await getFirstEncodableVideoCodec(['avc', 'hevc'], { width, height, quality })
+  if (!codec)
+    throw new Error(
+      `This computer can’t make a ${width} × ${height} px video. Split the wall into sections, or export a PNG.`
+    )
+  const pixels = still.getContext('2d')?.getImageData(0, 0, width, height).data
+  if (!pixels) throw new Error('no canvas context')
+  const background = toI420(pixels, width, height)
+  const frame = new Uint8Array(background.length)
+  const target = new BufferTarget()
+  const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target })
+  const source = new VideoSampleSource({ codec, quality, keyFrameInterval: 1 })
+  output.addVideoTrack(source, { frameRate: VIDEO_FPS })
+  await output.start()
+  const frames = p.loopSeconds * VIDEO_FPS
+  for (let i = 0; i < frames; i++) {
+    frame.set(background)
+    for (const r of scanRects(p, i / frames)) paintI420(frame, width, height, r)
+    const sample = new VideoSample(frame, {
+      format: 'I420',
+      codedWidth: width,
+      codedHeight: height,
+      timestamp: i / VIDEO_FPS,
+      duration: 1 / VIDEO_FPS,
+      colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false }
+    })
+    await source.add(sample)
+    sample.close()
+    if (i % VIDEO_FPS === 0) onProgress(i / frames)
+  }
+  await output.finalize()
+  if (!target.buffer) throw new Error('the video came out empty')
+  return { data: new Uint8Array(target.buffer), codec: codec === 'avc' ? 'H.264' : 'H.265' }
 }

@@ -17,8 +17,7 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
   }, [])
   useEffect(load, [load])
 
-  async function exportPngs(list: TestPattern[]): Promise<void> {
-    setNote('')
+  async function exportPngs(list: TestPattern[]): Promise<string> {
     try {
       const logos = await loadLogos()
       const used = new Set<string>()
@@ -28,12 +27,12 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
         let name = base
         for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base}_${n}`
         used.add(name.toLowerCase())
-        return { name: `${name}.png`, dataUrl: renderTestPattern(p, logos) }
+        return { name: `${name}.png`, data: renderTestPattern(p, logos) }
       })
       const n = await window.api.wallpapers.save(files)
-      if (n >= 0) setNote(`Saved ${n} test pattern${n === 1 ? '' : 's'} to the chosen folder.`)
+      return n < 0 ? '' : `Saved ${n} test pattern${n === 1 ? '' : 's'} to the chosen folder.`
     } catch (e) {
-      setNote(`Couldn’t export: ${e instanceof Error ? e.message : String(e)}`)
+      return `Couldn’t export: ${e instanceof Error ? e.message : String(e)}`
     }
   }
 
@@ -42,12 +41,12 @@ function TestPatternsPage({ devices }: { devices: Device[] }): React.JSX.Element
       <PageHeader
         title="Test patterns"
         count={patterns.length}
-        description="Images at the exact pixel size of an LED wall or projector, to play from your media server. Walls show every tile’s border, the wall’s name and the planned data and power runs, seen from the front."
+        description="Images and scan-line videos at the exact pixel size of an LED wall or projector, to play from your media server. Walls show every tile’s border, the wall’s name and the planned data and power runs, seen from the front."
         secondary={
           <button
             className="btn"
             disabled={!patterns.length}
-            onClick={() => void exportPngs(patterns)}
+            onClick={() => void exportPngs(patterns).then(setNote)}
           >
             Export all PNGs…
           </button>

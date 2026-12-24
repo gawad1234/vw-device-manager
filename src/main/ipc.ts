@@ -54,6 +54,7 @@ import type {
   CableInput,
   CableTypeInput,
   DeviceInput,
+  ImageFile,
   TestPatternInput,
   WallpaperConfig,
   ExportOptions,
@@ -345,10 +346,10 @@ export function registerIpcHandlers(): void {
     return res.filePath
   })
 
-  // Save generated PNGs (wallpapers, test patterns) to a folder the user picks.
+  // Save generated PNGs and videos (wallpapers, test patterns) to a folder the user picks.
   handle(
     'wallpapers:save',
-    async (_e, files: { name: string; dataUrl: string }[]): Promise<number> => {
+    async (_e, files: ImageFile[]): Promise<number> => {
       const res = await dialog.showOpenDialog({
         title: 'Save images to folder',
         properties: ['openDirectory', 'createDirectory']
@@ -357,8 +358,11 @@ export function registerIpcHandlers(): void {
       const dir = res.filePaths[0]
       let n = 0
       for (const f of files) {
-        const base64 = f.dataUrl.replace(/^data:image\/png;base64,/, '')
-        writeFileSync(join(dir, f.name), Buffer.from(base64, 'base64'))
+        const bytes =
+          typeof f.data === 'string'
+            ? Buffer.from(f.data.replace(/^data:image\/png;base64,/, ''), 'base64')
+            : f.data
+        writeFileSync(join(dir, f.name), bytes)
         n++
       }
       return n

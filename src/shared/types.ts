@@ -767,6 +767,12 @@ export interface ScheduleMeta {
   phases: Record<string, string>
 }
 
+/** A generated file to save: a PNG data URL, or a video's bytes. */
+export interface ImageFile {
+  name: string
+  data: string | Uint8Array
+}
+
 /** A tile of an LED wall, counted from 0 at the top left, seen from the front. */
 export interface WallTile {
   col: number
@@ -802,6 +808,10 @@ export interface TestPattern {
   showName: boolean
   showShowLogo: boolean
   showCompanyLogo: boolean
+  /** video only: a line moving top to bottom / left to right, once per loop of `loopSeconds` */
+  scanHorizontal: boolean
+  scanVertical: boolean
+  loopSeconds: number
 }
 
 export type TestPatternInput = Omit<TestPattern, 'id'>
@@ -1068,10 +1078,10 @@ export interface VwDeviceManagerApi {
     /** write a computer's setup folder (installers + Install.ps1/.bat) to a folder the user picks */
     buildKit: (deviceId: number) => Promise<BuildKitResult | null>
   }
-  /** Save generated wallpaper PNGs to a folder the user picks. Returns how many
+  /** Save generated images and videos to a folder the user picks. Returns how many
    *  were written, or -1 if they cancelled. */
   wallpapers: {
-    save: (files: { name: string; dataUrl: string }[]) => Promise<number>
+    save: (files: ImageFile[]) => Promise<number>
   }
   ports: {
     create: (deviceId: number, input: PortInput) => Promise<SavePortResult>

@@ -58,7 +58,7 @@ Everything lives in **projects** — one `.vwdm` file per show, kept next to its
 - **Fixtures**: the lighting rig (position, unit, type, mode, purpose, channel, universe/address, color, gobos, dimmer, circuit, user fields, notes) with **live two-way sync with Vectorworks Spotlight** through its Lightwright exchange file. **Universes**: what's patched where in each DMX universe, overlaps in red, and which DMX/sACN node from Devices each universe comes out of. **Fixture types**: DMX modes and footprints, shared by every show. Patch checks flag overlapping addresses, fixtures past 512, half-patched fixtures and universes with no node. Each fixture's mode and DMX footprint come from the drawing when Vectorworks sends them, and template holders aren't counted as fixtures.
 
 **Video** *(Program mode)*
-- **Test patterns** — PNGs at the exact pixel size of an LED wall (tile borders, tile numbers, the wall's name, and the planned data and power runs, worked out for you or drawn by hand) or a projector (grid, center cross, circle), with your show and company logos.
+- **Test patterns** — PNGs at the exact pixel size of an LED wall (tile borders, tile numbers, the wall's name, and the planned data and power runs, worked out for you or drawn by hand) or a projector (grid, center cross, circle), with your show and company logos. Add moving horizontal and vertical scan lines and export a short looping MP4.
 
 **Show** *(beta, Show mode)*
 - **Status** — pings every device that has a main IP every 30 seconds and shows who is online and who is missing, with each device's config one click away.

@@ -27,6 +27,92 @@ export function patternProblem(p: TestPatternInput): string | null {
   return null
 }
 
+/** What stops this pattern from being made into a video, or null. */
+export function videoProblem(p: TestPatternInput): string | null {
+  if (!p.scanHorizontal && !p.scanVertical) return 'Pick a horizontal or vertical scan line first.'
+  if (!Number.isInteger(p.loopSeconds) || p.loopSeconds < 1 || p.loopSeconds > 60)
+    return 'The video length must be a whole number from 1 to 60 seconds.'
+  const { width, height } = patternSize(p)
+  // H.264 and H.265 store color for pairs of pixels
+  if (width % 2 || height % 2)
+    return `Video needs an even number of pixels each way, and this is ${width} × ${height}. Export a PNG instead.`
+  return null
+}
+
+export interface ScanRect {
+  x: number
+  y: number
+  width: number
+  height: number
+  white: boolean
+}
+
+/** The scan lines `at` 0–1 of the way through the loop, in drawing order: black edges, then white, so
+ *  they show over white borders and runs. Lines wrap around the wall's edges, so the video loops cleanly. */
+export function scanRects(p: TestPatternInput, at: number): ScanRect[] {
+  const { width: w, height: h } = patternSize(p)
+  const thick = Math.max(2, Math.round(Math.min(w, h) / 150))
+  const rects: ScanRect[] = []
+  const add = (x: number, y: number, right: number, bottom: number, white: boolean): void => {
+    const r = { x: Math.max(0, x), y: Math.max(0, y), white }
+    const width = Math.min(w, right) - r.x
+    const height = Math.min(h, bottom) - r.y
+    if (width > 0 && height > 0) rects.push({ ...r, width, height })
+  }
+  for (const white of [false, true]) {
+    const edge = white ? 0 : thick
+    const x = Math.floor(at * w) - edge
+    const y = Math.floor(at * h) - edge
+    const size = thick + edge * 2
+    if (p.scanHorizontal) for (const o of [-h, 0, h]) add(0, y + o, w, y + o + size, white)
+    if (p.scanVertical) for (const o of [-w, 0, w]) add(x + o, 0, x + o + size, h, white)
+  }
+  return rects
+}
+
+/** RGBA pixels → I420 video planes in one buffer: BT.709, limited range (16–235), which every
+ *  player expects. Browsers may pick full range by themselves, and then blacks and whites shift. */
+export function toI420(rgba: Uint8ClampedArray, width: number, height: number): Uint8Array {
+  const out = new Uint8Array((width * height * 3) / 2)
+  const cw = width / 2
+  const uAt = width * height
+  const vAt = uAt + uAt / 4
+  for (let y = 0; y < height; y += 2)
+    for (let x = 0; x < width; x += 2) {
+      let r = 0
+      let g = 0
+      let b = 0
+      for (const at of [y * width + x, y * width + x + 1]) {
+        for (const i of [at, at + width]) {
+          const pr = rgba[i * 4]
+          const pg = rgba[i * 4 + 1]
+          const pb = rgba[i * 4 + 2]
+          out[i] = Math.round(16 + (0.2126 * pr + 0.7152 * pg + 0.0722 * pb) * (219 / 255))
+          r += pr / 4
+          g += pg / 4
+          b += pb / 4
+        }
+      }
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
+      const c = (y / 2) * cw + x / 2
+      out[uAt + c] = Math.round(128 + ((b - luma) / 1.8556) * (224 / 255))
+      out[vAt + c] = Math.round(128 + ((r - luma) / 1.5748) * (224 / 255))
+    }
+  return out
+}
+
+/** Paint a black or white rectangle into I420 planes. */
+export function paintI420(planes: Uint8Array, width: number, height: number, r: ScanRect): void {
+  for (let y = r.y; y < r.y + r.height; y++)
+    planes.fill(r.white ? 235 : 16, y * width + r.x, y * width + r.x + r.width)
+  const cw = width / 2
+  const left = r.x >> 1
+  const right = (r.x + r.width + 1) >> 1
+  for (const plane of [width * height, (width * height * 5) / 4])
+    for (let y = r.y >> 1; y < (r.y + r.height + 1) >> 1; y++)
+      planes.fill(128, plane + y * cw + left, plane + y * cw + right)
+}
+
 /** The automatic data route: the tiles each processor port feeds, in cable order: ports[0][0] is the first tile on port 1. */
 export function wallRoute(p: TestPatternInput): WallTile[][] {
   const byColumn = p.direction === 'columns'
@@ -112,5 +198,8 @@ export const NEW_PATTERN: Omit<TestPattern, 'id'> = {
   showTileLabels: true,
   showName: true,
   showShowLogo: true,
-  showCompanyLogo: true
+  showCompanyLogo: true,
+  scanHorizontal: false,
+  scanVertical: false,
+  loopSeconds: 10
 }

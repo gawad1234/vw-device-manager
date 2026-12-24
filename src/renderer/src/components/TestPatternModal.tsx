@@ -8,13 +8,22 @@ import {
   patternSize,
   powerRoute,
   undoTile,
+  videoProblem,
   type Drawing
 } from '../../../shared/test-pattern'
-import { drawPreview, loadLogos, type Logos } from '../lib/testPattern'
+import {
+  drawPreview,
+  drawScanLines,
+  loadLogos,
+  renderTestVideo,
+  type Logos
+} from '../lib/testPattern'
+import { fileSafe } from '../lib/wallpaper'
 import Field from './Field'
 import Modal, { type ModalControl } from './Modal'
 
-type NumberKey = 'width' | 'height' | 'cols' | 'rows' | 'tileWidth' | 'tileHeight' | 'tilesPerPort'
+type NumberKey =
+  'width' | 'height' | 'cols' | 'rows' | 'tileWidth' | 'tileHeight' | 'tilesPerPort' | 'loopSeconds'
 
 /** the hand-drawn runs a press on the wall adds to */
 type Tool = 'dataRuns' | 'powerRuns'
@@ -25,7 +34,8 @@ interface Props {
   projectorNames: string[]
   onClose: () => void
   onSaved: () => void
-  onExport: (p: TestPattern) => Promise<void>
+  /** save the PNG; resolves to what to tell the user */
+  onExport: (p: TestPattern) => Promise<string>
 }
 
 /** Edit one LED wall or projector test pattern, with a live preview. */
@@ -44,6 +54,9 @@ function TestPatternModal({
   const [tool, setTool] = useState<Tool | null>(null)
   const [logos, setLogos] = useState<Logos>({ show: null, company: null })
   const [error, setError] = useState('')
+  const [note, setNote] = useState('')
+  /** how far the video is, 0–1; null when none is being made */
+  const [progress, setProgress] = useState<number | null>(null)
   const savedId = useRef<number | null>(pattern?.id ?? null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const modal = useRef<ModalControl>(null)
@@ -55,7 +68,7 @@ function TestPatternModal({
     void loadLogos().then(setLogos)
   }, [])
   useEffect(() => {
-    if (!canvas.current || problem) return
+    if (!canvas.current || problem) return undefined
     // while drawing, nothing may cover the tiles
     const shown = tool
       ? {
@@ -67,7 +80,22 @@ function TestPatternModal({
           showPower: d.showPower || tool === 'powerRuns'
         }
       : d
-    drawPreview(canvas.current, shown, logos, 1800, 1200)
+    const view = canvas.current
+    drawPreview(view, shown, logos, 1800, 1200)
+    const ctx = view.getContext('2d')
+    if (tool || !ctx || videoProblem(d)) return
+    // the scan lines move in the preview at the video's speed
+    const still = document.createElement('canvas')
+    still.width = view.width
+    still.height = view.height
+    still.getContext('2d')?.drawImage(view, 0, 0)
+    const { width, height } = patternSize(d)
+    let raf = requestAnimationFrame(function step(now) {
+      ctx.drawImage(still, 0, 0, width, height)
+      drawScanLines(ctx, d, (now / 1000 / d.loopSeconds) % 1)
+      raf = requestAnimationFrame(step)
+    })
+    return () => cancelAnimationFrame(raf)
   }, [d, problem, tool, logos])
 
   const set = (patch: Partial<TestPatternInput>): void =>
@@ -134,7 +162,28 @@ function TestPatternModal({
   // Saves first so the image matches what's stored.
   async function exportPng(): Promise<void> {
     const saved = await persist()
-    if (saved) await onExport(saved)
+    if (saved) setNote(await onExport(saved))
+  }
+
+  async function exportVideo(): Promise<void> {
+    const bad = patternProblem(d) ?? videoProblem(d)
+    setError(bad ?? '')
+    if (bad) return
+    setNote('')
+    setProgress(0)
+    try {
+      const saved = await persist()
+      if (!saved) return
+      const { data, codec } = await renderTestVideo(saved, logos, setProgress)
+      const { width, height } = patternSize(saved)
+      const name = `${fileSafe(saved.name)}_${width}x${height}_scan.mp4`
+      const n = await window.api.wallpapers.save([{ name, data }])
+      if (n > 0) setNote(`Saved ${name} (${codec}, 60 fps) to the chosen folder.`)
+    } catch (e) {
+      setError(`Couldn’t make the video: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setProgress(null)
+    }
   }
 
   async function remove(): Promise<void> {
@@ -162,7 +211,9 @@ function TestPatternModal({
       | 'showTileLabels'
       | 'showName'
       | 'showShowLogo'
-      | 'showCompanyLogo',
+      | 'showCompanyLogo'
+      | 'scanHorizontal'
+      | 'scanVertical',
     label: string
   ): React.JSX.Element => (
     <label className="checkbox-field">
@@ -188,7 +239,10 @@ function TestPatternModal({
       <button className="btn" onClick={onClose}>
         Cancel
       </button>
-      <button className="btn" onClick={exportPng}>
+      <button className="btn" onClick={exportVideo} disabled={progress != null}>
+        {progress == null ? 'Save & export video…' : `Making video… ${Math.round(progress * 100)}%`}
+      </button>
+      <button className="btn" onClick={exportPng} disabled={progress != null}>
         Save &amp; export PNG…
       </button>
       <button className="btn btn-primary" type="submit" form="pattern-form">
@@ -208,6 +262,11 @@ function TestPatternModal({
       <div className="pattern-editor">
         <form id="pattern-form" className="form-grid" onSubmit={save}>
           {error && <div className="banner banner-error span-2">{error}</div>}
+          {note && (
+            <div className="banner banner-info span-2" role="status">
+              {note}
+            </div>
+          )}
           <Field label="For">
             <select
               value={d.kind}
@@ -291,6 +350,12 @@ function TestPatternModal({
             {check('showShowLogo', 'Show logo')}
             {check('showCompanyLogo', 'Company logo')}
           </div>
+          <div className="span-2 pattern-layers">
+            {check('scanHorizontal', 'Horizontal scan line')}
+            {check('scanVertical', 'Vertical scan line')}
+          </div>
+          {(d.scanHorizontal || d.scanVertical) &&
+            number('loopSeconds', 'Video length (seconds)', 'One full pass, then it loops')}
           {(!logos.show || !logos.company) && (
             <p className="muted span-2">
               No{' '}

@@ -182,7 +182,9 @@ workspace context and the cross-machine handoff log — check those first.
 - **Test patterns** (per show): `test_patterns` table (`{id, data_json}`, `TestPattern`). `shared/test-pattern.ts`
   = size, validation, `wallRoute` (automatic tiles per port in cable order, seen from the front) and the hand-drawn
   runs (`dataRuns` when `dataByHand`, `powerRuns`; `addTile`/`undoTile`); drawing is
-  `renderer lib/testPattern.ts` (canvas); PNGs are saved through `wallpapers:save`.
+  `renderer lib/testPattern.ts` (canvas); PNGs and videos are saved through `wallpapers:save`.
+  Scan-line MP4s: `renderTestVideo` (WebCodecs + `mediabunny`, a devDependency loaded on demand; 60 fps) encodes I420 frames
+  made by `toI420`/`scanRects`/`paintI420`, so the video is always limited-range BT.709.
 - **Paperwork templates:** `library.json` → `paperwork` (`PaperworkTemplate[]`, null = never
   saved; v2.9.0's `lightingReports` is read once and migrated). `src/shared/paperwork.ts`: sources
   (cables, devices, switchPorts, ports, cases, fixtures) with their fields, `PRESETS`, `DOC_TEMPLATES`

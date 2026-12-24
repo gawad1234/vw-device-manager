@@ -12,6 +12,7 @@ import type {
   CableTypeInput,
   CircuitStatusInput,
   DeviceInput,
+  ImageFile,
   TestPatternInput,
   WallpaperConfig,
   ProjectorConfig,
@@ -146,7 +147,7 @@ const api: VwDeviceManagerApi = {
     remove: (id: number) => invoke('testPatterns:remove', id)
   },
   wallpapers: {
-    save: (files: { name: string; dataUrl: string }[]) => invoke('wallpapers:save', files)
+    save: (files: ImageFile[]) => invoke('wallpapers:save', files)
   },
   ports: {
     create: (deviceId: number, input: PortInput) => invoke('ports:create', deviceId, input),
