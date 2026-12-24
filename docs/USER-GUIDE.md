@@ -25,6 +25,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [Timecode (Eos)](#timecode)
 - [sACN monitor](#sacn)
 - [Show status](#show-status)
+- [Test patterns](#test-patterns)
 - [Patching](#patching)
 - [Orders](#orders)
   - [Auto-add kits](#auto-add-kits)
@@ -39,7 +40,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [Syncing to Vectorworks](#syncing-to-vectorworks)
 - [Troubleshooting](#troubleshooting)
 
-The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Three more pages, **Timecode**, **sACN** and **Show status**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
+The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Four more pages, **Timecode**, **sACN**, **Show status** and **Test patterns**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
 
 ---
 
@@ -56,8 +57,8 @@ The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Pr
 
 At the top of the sidebar a **Prep / Program / Show** filter picks which pages the sidebar lists. Pick one with a click or the arrow keys. The app remembers your choice.
 
-- **Prep** — building the show. Every page in the groups above, except Timecode, sACN and Show status.
-- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn). A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
+- **Prep** — building the show. Every page in the groups above, except Timecode, sACN, Show status and Test patterns.
+- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn), plus [Test patterns](#test-patterns) under **Video**. A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
 - **Show** — running live: [Show status](#show-status), Devices, Configs and Patching.
 
 If something opens a page the current mode doesn't list, the app switches mode and says so.
@@ -387,6 +388,36 @@ If another program on this computer already holds the sACN port (5568), the page
 - Type a name, IP or MAC in **Pull up a config** to narrow the list, then click **Config…** on a row to open that device.
 
 The pings are ordinary ping requests to addresses already in the project. See the [Privacy Policy](PRIVACY.md).
+
+---
+
+## Test patterns
+
+**Program › Video › Test patterns** makes PNG images at the exact pixel size of an LED wall or a projector, to play from your media server. Click **+ Add pattern**, fill it in while the preview updates, then **Save & export PNG…**. **Export all PNGs…** on the page saves every pattern in the show to one folder.
+
+**LED wall** — enter the wall's name, tiles across and down, and pixels per tile (from the tile's spec sheet). The image shows every tile's border, its column and row, the wall's name, the data runs in white and the power runs in yellow.
+
+**Data route** is either worked out for you or drawn by hand:
+
+- **Worked out from the settings below** — **Data starts at** is the first tile's corner, **looking at the front of the wall**. **Cable runs along** columns or rows, and **Snake back and forth** turns around at the end of each line. **Tiles per port** splits the route; when a port feeds whole columns (or rows), every port starts from the same edge.
+- **Drawn by hand** — click **Draw data runs**, then click or drag across the tiles in cable order. **New run** starts the next port, **Undo tile** steps back, and clicking a run's last tile carries on with that run. The name and logos hide while you draw. Your drawing is kept if you switch back to the worked-out route.
+
+**Draw power runs** works the same way. A tile can be in one data run and one power run. The page says how many tiles still have no run.
+
+Each data run (processor port) gets its own tile color. A white circle (**P2**) or yellow square (**PW2**) marks a run's first tile, and each tile shows its place in the run: **P2-5** in white is the fifth tile on port 2, **2-5** in yellow is the fifth tile on power run 2.
+
+The runs are the **plan**, seen from the front; a crew cabling from behind sees left and right swapped. The image can't tell how the wall was really cabled, but a tile showing the wrong number or a broken border means the processor's map doesn't match the plan. Walls are plain rectangles; for a wall over 16,384 pixels on a side, make one pattern per section.
+
+**Projector** — enter the resolution you send it, and type its name or pick one of the show's projectors. The image has an edge border, a grid of even squares, a red center cross, diagonals and a circle, which looks round only when the picture isn't stretched.
+
+**Logos** — the show logo sits above the name and your company logo at the bottom center, both from **Settings**. A dark logo gets a light plate behind it.
+
+Untick any layer (name, tile numbers, data runs, power runs, either logo) to leave it out. The name and logos cover some tiles, so export a second image without them when you need to read every tile.
+
+**Scan-line video** — tick **Horizontal scan line** (moves top to bottom), **Vertical scan line** (moves left to right) or both, and set **Video length**. The preview moves at the video's speed. **Save & export video…** writes an MP4 at the exact pixel size: 60 frames a second, one full pass, and it loops without a jump. Tiles that lag, freeze or sit in the wrong place show up as a break in the line. Set the media server's output to 60 too, or the line will stutter even on a healthy wall.
+
+- Videos are H.264, or H.265 for sizes H.264 can't do when this computer can make it. If it can't make a wall that big, the app says so; make one pattern per section.
+- Video needs an even number of pixels each way, and it softens thin colored lines slightly. Judge pixel mapping and color from the PNG.
 
 ---
 

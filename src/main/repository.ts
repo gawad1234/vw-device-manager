@@ -1,5 +1,6 @@
 import { dbAll, dbGet, dbRun, lastInsertRowId, withTx } from './db'
 import { isValidIpv4, ipInCidr, parseCidr } from '../shared/ip-utils'
+import { NEW_PATTERN } from '../shared/test-pattern'
 import type {
   Song,
   TimecodeSettings,
@@ -25,6 +26,8 @@ import type {
   OrderExportFormatInput,
   OrderKit,
   KitAddon,
+  TestPattern,
+  TestPatternInput,
   WallpaperConfig,
   ProjectorConfig,
   CrewAssignment,
@@ -1233,7 +1236,7 @@ export function mergeCircuits(
 // ---- Crew + trucking schedule (per show) ---------------------------------
 // Rows are {id, data_json}; these three helpers serve all three tables.
 
-type JsonTable = 'crew_assignments' | 'trucks' | 'truck_trips' | 'fixtures' | 'songs'
+type JsonTable = 'crew_assignments' | 'trucks' | 'truck_trips' | 'fixtures' | 'songs' | 'test_patterns'
 
 function listJsonRows<T>(table: JsonTable): T[] {
   return queryAll(`SELECT id, data_json FROM ${table} ORDER BY id`).map(
@@ -1306,6 +1309,15 @@ export function getLightingSettings(): LightingSettings {
 export function setLightingSettings(settings: LightingSettings): void {
   setProjectMeta('lighting', JSON.stringify(settings))
 }
+
+// ---- Test patterns (per show) --------------------------------------------
+
+// Patterns saved before a field existed get its default.
+export const listTestPatterns = (): TestPattern[] =>
+  listJsonRows<TestPattern>('test_patterns').map((p) => ({ ...NEW_PATTERN, ...p }))
+export const saveTestPattern = (id: number | null, input: TestPatternInput): TestPattern =>
+  saveJsonRow<TestPattern>('test_patterns', id, input)
+export const deleteTestPattern = (id: number): void => deleteJsonRow('test_patterns', id)
 
 // ---- Timecode songs (per show) -------------------------------------------
 

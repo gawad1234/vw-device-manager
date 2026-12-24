@@ -36,8 +36,8 @@ The app is **not code-signed** yet (that costs money we're skipping during the b
 
 Everything lives in **projects** — one `.vwdm` file per show, kept next to its `.vwx` drawing. Use the project menu at the bottom of the sidebar to make a new one, open another, or save a copy. The sidebar groups pages by job, and a **Prep / Program / Show** filter at its top picks how much of the app you see:
 
-- **Prep** — building the show: the pages below, except Timecode and Status.
-- **Program** — at the lighting desk: **Timecode**, **Fixtures**, **Universes** and **sACN**. A ▶ appears on the button while a song is playing.
+- **Prep** — building the show: the pages below, except Timecode, sACN, Status and Test patterns.
+- **Program** — at the lighting desk: **Timecode**, **Fixtures**, **Universes** and **sACN**, plus **Test patterns** under **Video**. A ▶ appears on the button while a song is playing.
 - **Show** — running live: **Show › Status**, plus Devices, Configs and Patching.
 
 **Network**
@@ -56,6 +56,9 @@ Everything lives in **projects** — one `.vwdm` file per show, kept next to its
 - **Timecode** *(beta, Program mode)* — for an ETC Eos console: drop in a song, see its waveform and place a flag where each cue goes. Playing the song here fires each cue on the console over OSC (TCP 3032), and each flag's timecode is sent to the console. The song's title becomes the first cue's Scene when it's empty. Flag moves can be undone and redone, and the waveform zooms. **+ Create cue** makes an empty cue on the console with an optional name, then reads the list back to confirm the timecode took; that part is **not yet tested end to end on a real console**.
 - **sACN** *(Program mode)* — listens to the lighting network and shows every system sending sACN (name, IP, the matching device from Devices), which universes each one sends, and a live 512-channel level grid per universe. Pick a universe from the list on the left and the network adapter to listen on. Listen-only: it never sends anything.
 - **Fixtures**: the lighting rig (position, unit, type, mode, purpose, channel, universe/address, color, gobos, dimmer, circuit, user fields, notes) with **live two-way sync with Vectorworks Spotlight** through its Lightwright exchange file. **Universes**: what's patched where in each DMX universe, overlaps in red, and which DMX/sACN node from Devices each universe comes out of. **Fixture types**: DMX modes and footprints, shared by every show. Patch checks flag overlapping addresses, fixtures past 512, half-patched fixtures and universes with no node. Each fixture's mode and DMX footprint come from the drawing when Vectorworks sends them, and template holders aren't counted as fixtures.
+
+**Video** *(Program mode)*
+- **Test patterns** — PNGs at the exact pixel size of an LED wall (tile borders, tile numbers, the wall's name, and the planned data and power runs, worked out for you or drawn by hand) or a projector (grid, center cross, circle), with your show and company logos. Add moving horizontal and vertical scan lines and export a short looping MP4.
 
 **Show** *(beta, Show mode)*
 - **Status** — pings every device that has a main IP every 30 seconds and shows who is online and who is missing, with each device's config one click away.

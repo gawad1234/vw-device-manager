@@ -767,6 +767,55 @@ export interface ScheduleMeta {
   phases: Record<string, string>
 }
 
+/** A generated file to save: a PNG data URL, or a video's bytes. */
+export interface ImageFile {
+  name: string
+  data: string | Uint8Array
+}
+
+/** A tile of an LED wall, counted from 0 at the top left, seen from the front. */
+export interface WallTile {
+  col: number
+  row: number
+}
+
+/** A test pattern image for an LED wall or a projector (per show). */
+export interface TestPattern {
+  id: number
+  name: string
+  kind: 'wall' | 'projector'
+  /** projector only: the signal resolution */
+  width: number
+  height: number
+  /** wall only, from here to tilesPerPort: tile counts, pixels per tile and the planned data route */
+  cols: number
+  rows: number
+  tileWidth: number
+  tileHeight: number
+  /** the first tile's corner, seen from the front */
+  start: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+  direction: 'columns' | 'rows'
+  snake: boolean
+  tilesPerPort: number
+  /** true: the data route is `dataRuns`, not worked out from start / direction / snake / tilesPerPort */
+  dataByHand: boolean
+  /** hand-drawn runs: the tiles of each run in cable order */
+  dataRuns: WallTile[][]
+  powerRuns: WallTile[][]
+  showRoute: boolean
+  showPower: boolean
+  showTileLabels: boolean
+  showName: boolean
+  showShowLogo: boolean
+  showCompanyLogo: boolean
+  /** video only: a line moving top to bottom / left to right, once per loop of `loopSeconds` */
+  scanHorizontal: boolean
+  scanVertical: boolean
+  loopSeconds: number
+}
+
+export type TestPatternInput = Omit<TestPattern, 'id'>
+
 export interface Truck {
   id: number
   name: string
@@ -983,6 +1032,12 @@ export interface VwDeviceManagerApi {
     saveTrip: (id: number | null, input: TruckTripInput) => Promise<TruckTrip>
     removeTrip: (id: number) => Promise<void>
   }
+  /** LED wall and projector test patterns (per show). */
+  testPatterns: {
+    list: () => Promise<TestPattern[]>
+    save: (id: number | null, input: TestPatternInput) => Promise<TestPattern>
+    remove: (id: number) => Promise<void>
+  }
   /** Lighting fixtures (per show). Which fixtures exist comes from the drawing. */
   fixtures: {
     list: () => Promise<Fixture[]>
@@ -1023,10 +1078,10 @@ export interface VwDeviceManagerApi {
     /** write a computer's setup folder (installers + Install.ps1/.bat) to a folder the user picks */
     buildKit: (deviceId: number) => Promise<BuildKitResult | null>
   }
-  /** Save generated wallpaper PNGs to a folder the user picks. Returns how many
+  /** Save generated images and videos to a folder the user picks. Returns how many
    *  were written, or -1 if they cancelled. */
   wallpapers: {
-    save: (files: { name: string; dataUrl: string }[]) => Promise<number>
+    save: (files: ImageFile[]) => Promise<number>
   }
   ports: {
     create: (deviceId: number, input: PortInput) => Promise<SavePortResult>
