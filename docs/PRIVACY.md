@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Device Manager**
-Effective date: December 22, 2026
+Effective date: December 29, 2026
 Provided by: Gabriel Awad ("we", "us") — contact: gabriel@gabrielawad.com
 
 ## The short version
@@ -100,6 +100,12 @@ usage statistics, crash reports, your IP address, or any personal information.
    on the network adapter you choose, joining the multicast groups of the
    universes it shows. It only receives; it sends nothing. What it hears is
    shown on screen and not saved.
+
+6. **Switch USB console (a cable, not the network).** When you click **Program over
+   USB…** and pick a port, the app types that switch's config, including its admin
+   login in encrypted form, into the switch over the USB cable. To list the ports,
+   macOS may ask for Bluetooth access, because Bluetooth serial ports are in the
+   same list; the app does nothing else with Bluetooth.
 
 Apart from these, the app makes no outbound connections. (Lighting sync with
 Vectorworks is not a network connection: the app reads and writes the exchange

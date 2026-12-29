@@ -636,12 +636,15 @@ Device Manager holds the data; Python scripts run **inside Vectorworks** (Script
 
 ## Troubleshooting
 
+**macOS won't open the app because it can't check it for malware.**
+Expected for an app that isn't notarized. Try to open it once and dismiss the warning, then go to **System Settings → Privacy & Security**, scroll to **Security** and click **Open Anyway** (the button shows for about an hour after you try). After that it opens normally.
+
 **macOS says the app is "damaged and can't be opened."**
 It's not damaged — it's unsigned and quarantined. Run once in Terminal:
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Device Manager.app"
 ```
-then **right-click the app → Open**. (Or System Settings → Privacy & Security → **Open Anyway**.)
+then open it normally.
 
 **Windows SmartScreen blocks the installer.**
 Click **More info → Run anyway**. This is expected for an unsigned beta installer.

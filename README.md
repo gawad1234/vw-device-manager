@@ -21,11 +21,11 @@ Grab the latest installer from the **[Releases page »](https://github.com/gawad
 
 The app is **not code-signed** yet (that costs money we're skipping during the beta), so your OS will warn you the first time. This is expected:
 
-- **macOS:** open the `.dmg`, drag **Device Manager** to Applications, then **right-click the app → Open** (don't double-click the first time). If it says *"damaged and can't be opened,"* open Terminal and run:
+- **macOS:** open the `.dmg`, drag **Device Manager** to Applications, then open it once, dismiss the warning, then go to **System Settings → Privacy & Security** and click **Open Anyway** (the button shows for about an hour after you try). If it says *"damaged and can't be opened,"* open Terminal and run:
   ```bash
   xattr -dr com.apple.quarantine "/Applications/Device Manager.app"
   ```
-  then right-click → Open. You only do this once.
+  then open it normally. You only do this once per install.
 - **Windows:** run the installer; on the blue *"Windows protected your PC"* screen click **More info → Run anyway**.
 
 **Updates are automatic.** When a new version is released, the app notices and offers it at the bottom of the sidebar and under **Settings → Updates** (Windows installs it for you; macOS opens the download page). You can also check manually there.
@@ -41,7 +41,7 @@ Everything lives in **projects** — one `.vwdm` file per show, kept next to its
 - **Show** — running live: **Show › Status**, plus Devices, Configs and Patching.
 
 **Network**
-- **Devices** — every piece of gear, its ports, IPs, VLANs, MAC, type and location (Details / Ports / Connections tabs); the list shows each device's main VLAN and IP. Switches get management/OOB IPs, VLAN-only ports, LAGs and a generated NETGEAR config, including SNMP and syslog for your monitoring PC. The app warns about duplicate IPs and IPs outside their subnet. The **IP sheet** view edits every IP and VLAN in one spreadsheet (paste a column from Excel). **Import ShowSandbox…** brings in a show planned in ShowSandbox: devices, network ports and IPs, cables and patching circuits. **Provisioning checklists** print a setup sheet per device with only the steps that apply to it (IPs per port, software, rack position…), from a step list you edit in Settings.
+- **Devices** — every piece of gear, its ports, IPs, VLANs, MAC, type and location (Details / Ports / Connections tabs); the list shows each device's main VLAN and IP. Switches get management/OOB IPs, VLAN-only ports, LAGs and a generated NETGEAR config, including SNMP and syslog for your monitoring PC; **Program over USB…** types that config into the switch through its USB console *(beta)*. The app warns about duplicate IPs and IPs outside their subnet. The **IP sheet** view edits every IP and VLAN in one spreadsheet (paste a column from Excel). **Import ShowSandbox…** brings in a show planned in ShowSandbox: devices, network ports and IPs, cables and patching circuits. **Provisioning checklists** print a setup sheet per device with only the steps that apply to it (IPs per port, software, rack position…), from a step list you edit in Settings.
 - **Subnets** (name, CIDR, VLAN, gateway) and **Configs** (a Hyper-V VLAN PowerShell script or JSON for the VLAN Manager host tool, which the Configs page saves to a folder for you).
 - **Projectors** — Panasonic PT-RZ / PT-RQ setup: pick settings, save a command list for Panasonic's Multi Monitoring & Control, print a one-page-per-projector setup sheet. *(beta)*
 - **Wallpapers** — branded desktop wallpapers per show computer.

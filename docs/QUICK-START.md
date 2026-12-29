@@ -8,7 +8,7 @@ Get Device Manager installed and set up your first show in a few minutes. For th
 
 Download the installer for your computer from the **[Releases page](https://github.com/gawad1234/vw-device-manager/releases/latest)**:
 
-- **Mac (Apple Silicon):** open the `.dmg`, drag **Device Manager** to Applications, then **right-click it → Open**. (First launch only — see [troubleshooting](USER-GUIDE.md#troubleshooting) if macOS says it's "damaged.")
+- **Mac (Apple Silicon):** open the `.dmg`, drag **Device Manager** to Applications, then open it once, dismiss the warning, then go to **System Settings → Privacy & Security** and click **Open Anyway** (the button shows for about an hour after you try). (First launch only — see [troubleshooting](USER-GUIDE.md#troubleshooting) if macOS says it's "damaged.")
 - **Windows:** run `…-setup.exe`; on the SmartScreen warning click **More info → Run anyway**.
 
 ---
@@ -54,6 +54,7 @@ The app flags duplicate IPs and IPs that fall outside their subnet as you go.
 - **Schedule** — book crew and track their days, call times and cost (**Crew**); plan trucks and trips and print **load sheets** for the shop (**Trucking**).
 - **Lighting** — turn on Lightwright data exchange in Vectorworks' Spotlight preferences, tick **Live sync** on **Lighting → Fixtures**, and the rig flows both ways: channels, addresses, purposes, colors, gobos. **Universes** shows each DMX universe as a 512-address grid and flags overlaps. 
 - **Paperwork** — want the pull sheet, IP schedule or any other export laid out differently? Open **Paperwork** (or **Edit layout…** in an Export menu), pick the template, then click headings to change columns and drag their edges to resize. The export follows.
+- **Devices → a switch → Program over USB…** — type the switch's generated NETGEAR config into it through its USB console ([Devices](USER-GUIDE.md#devices)).
 - **Network → Projectors / Wallpapers / Software** — Panasonic projector setup sheets, branded desktop wallpapers, and USB install kits for show computers.
 - **Network → Configs** — a Hyper-V VLAN script for a Windows host, or **Save VLAN Manager…** for a small Windows GUI that shows a host's live VLANs and lets you change them (Preview first, then Apply).
 - **Program → Timecode** — drop in songs and place a flag for each Eos cue; playing a song here fires the cues on an ETC Eos console. **Program → sACN** shows which systems are sending which universes on the lighting network, with live channel levels ([sACN](USER-GUIDE.md#sacn)). **Show → Status** pings your devices every 30 seconds so you can see who's missing. **Program → Test patterns** makes test images and scan-line videos for LED walls and projectors ([Test patterns](USER-GUIDE.md#test-patterns)). See [Timecode](USER-GUIDE.md#timecode) and [Show status](USER-GUIDE.md#show-status).
