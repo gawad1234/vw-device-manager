@@ -26,12 +26,20 @@ function newCanvas(): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [canvas, ctx]
 }
 
-/** The key's icon or picture on a transparent square, placed as it sits on the key: centered,
- *  or in the top part when there is text to leave room for. Null = nothing to draw. */
+/** the label strip's share of the key's height */
+const STRIP = 0.23
+
+/** The key's icon or picture (and label strip) on a transparent square, placed as it sits on the
+ *  key: centered, or in the top part when there is text or a strip. Null = nothing to draw. */
 export async function renderArt(key: ButtonKey): Promise<HTMLCanvasElement | null> {
-  if (key.kind !== 'button' || (!key.icon && !key.image)) return null
+  if (key.kind !== 'button' || (!key.icon && !key.image && !key.strip)) return null
   const [canvas, ctx] = newCanvas()
-  const text = !!key.text.trim()
+  if (key.strip) {
+    ctx.fillStyle = key.strip
+    ctx.fillRect(0, ART_SIZE * (1 - STRIP), ART_SIZE, ART_SIZE * STRIP)
+  }
+  if (!key.icon && !key.image) return canvas
+  const text = !(key.image && key.fill) && (!!key.text.trim() || !!key.strip)
   const box = ART_SIZE * (text ? 0.6 : key.image ? 1 : 0.76)
   const top = text ? ART_SIZE * 0.04 : (ART_SIZE - box) / 2
   if (key.image) {
@@ -105,7 +113,7 @@ export async function renderKey(key: ButtonKey): Promise<HTMLCanvasElement> {
   return canvas
 }
 
-/** A picked picture file as a PNG data URL no bigger than a key is drawn, to keep the show file small. */
+/** A picked picture file as a PNG data URL. */
 export async function readPicture(file: File): Promise<string> {
   const url = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -113,10 +121,17 @@ export async function readPicture(file: File): Promise<string> {
     reader.onerror = () => reject(reader.error)
     reader.readAsDataURL(file)
   })
+  return shrinkPicture(url, file.name)
+}
+
+/** A picture as a PNG data URL no bigger than a key is drawn, to keep the show file small. */
+export async function shrinkPicture(url: string, name: string): Promise<string> {
   const img = await loadOrNull(url)
   if (!img || !img.width || !img.height)
-    throw new Error(`${file.name} isn’t a picture this app can read.`)
-  const scale = Math.min(1, ART_SIZE / Math.max(img.width, img.height))
+    throw new Error(`${name} isn’t a picture this app can read.`)
+  const fit = ART_SIZE / Math.max(img.width, img.height)
+  // an SVG stays sharp at any size, so a small one is drawn bigger
+  const scale = url.startsWith('data:image/svg') ? fit : Math.min(1, fit)
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(img.width * scale))
   canvas.height = Math.max(1, Math.round(img.height * scale))
@@ -153,7 +168,7 @@ export async function pictureFiles(layout: ButtonLayout): Promise<ImageFile[]> {
     const base = `${fileSafe(layout.name)}_r${row + 1}c${col + 1}${label}`
     files.push({ name: `${base}.png`, data: (await renderKey(key)).toDataURL('image/png') })
     // drawn as if there were no text, so the icon fills its own file
-    const icon = await renderArt({ ...key, text: '' })
+    const icon = await renderArt({ ...key, text: '', strip: undefined })
     if (icon) files.push({ name: `${base}_icon.png`, data: icon.toDataURL('image/png') })
   }
   return files

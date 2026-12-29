@@ -259,6 +259,36 @@
   height: 100%;
   fill: currentColor;
 }
+.picker-note:empty {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .keep-in-view {
+    position: sticky;
+    top: 0;
+  }
+}
+.icon-results.my-icons {
+  grid-template-columns: repeat(auto-fill, 60px);
+  max-height: 260px;
+}
+.my-icons button {
+  height: 60px;
+}
+.my-icons img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.my-icons-head,
+.check-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.my-icons-head {
+  justify-content: space-between;
+}
 .pattern-editor input[type='color'] {
   width: 56px;
   height: 34px;

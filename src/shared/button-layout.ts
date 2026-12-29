@@ -8,7 +8,9 @@ export const SURFACES: { name: string; cols: number; rows: number }[] = [
   { name: 'Stream Deck + XL', cols: 9, rows: 4 },
   { name: 'Stream Deck Neo', cols: 4, rows: 2 },
   { name: 'Stream Deck Mini', cols: 3, rows: 2 },
-  { name: 'Stream Deck Studio', cols: 16, rows: 2 }
+  // Companion counts the Studio's two dials as the first and last column
+  { name: 'Stream Deck Studio', cols: 18, rows: 2 },
+  { name: 'Stream Deck Studio with an XL below', cols: 18, rows: 6 }
 ]
 
 export const MAX_GRID = 32

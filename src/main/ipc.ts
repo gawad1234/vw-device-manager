@@ -32,6 +32,7 @@ import { printStickers, printStickerTest } from './stickers'
 import * as lighting from './lightwright-sync'
 import { eos } from './eos'
 import * as companion from './companion'
+import { chooseIconFolder, getIconFolder, readIcon } from './icon-folder'
 import type { CompanionSend } from '../shared/companion-connections'
 import { audioDirFor, getCurrentDbPath } from './db'
 import { defaultOffset } from '../shared/timecode'
@@ -270,6 +271,9 @@ export function registerIpcHandlers(): void {
   })
   handle('timecode:getSettings', () => repo.getTimecodeSettings())
   handle('timecode:setSettings', (_e, s: TimecodeSettings) => repo.setTimecodeSettings(s))
+  handle('iconFolder:files', () => getIconFolder())
+  handle('iconFolder:choose', () => chooseIconFolder())
+  handle('iconFolder:read', (_e, file: string) => readIcon(file))
   handle('companion:getSettings', () => companion.getSettings())
   handle('companion:check', (_e, address: string, key: string) => companion.check(address, key))
   handle('companion:send', (_e, item: CompanionSend) => companion.send(item))

@@ -19,6 +19,8 @@ export interface Settings {
   /** Bitfocus Companion's address and REST API key: a login, so it stays on this computer */
   companionAddress?: string
   companionApiKey?: string
+  /** folder of the user's own button pictures (per-machine path) */
+  iconFolder?: string
   /** VectorLabel's watch folder (has Exports/ inside), per-machine; unset = ~/Documents/VectorLabel */
   vectorLabelFolder?: string
 }

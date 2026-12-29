@@ -5,6 +5,7 @@ import {
   layoutProblem,
   NEW_KEY,
   NEW_LAYOUT,
+  SURFACES,
   swapKeys,
   usedKeys
 } from '../src/shared/button-layout.ts'
@@ -33,6 +34,10 @@ const layout = {
     '3/0': key('outside the grid')
   }
 }
+
+test('a Studio page counts the dials as columns, as Companion does', () => {
+  assert.equal(SURFACES.find((s) => s.name === 'Stream Deck Studio')?.cols, 18)
+})
 
 test('a Companion page file holds the keys inside the grid', () => {
   const file = page(layout, { '0/0': 'data:image/png;base64,AA' })

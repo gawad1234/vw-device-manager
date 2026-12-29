@@ -342,6 +342,11 @@ const api: VwDeviceManagerApi = {
         b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
       )
   },
+  iconFolder: {
+    files: () => invoke('iconFolder:files'),
+    choose: () => invoke('iconFolder:choose'),
+    read: (file: string) => invoke('iconFolder:read', file)
+  },
   companion: {
     getSettings: () => invoke('companion:getSettings'),
     check: (address: string, key: string) => invoke('companion:check', address, key),

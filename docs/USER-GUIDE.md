@@ -399,6 +399,11 @@ The pings are ordinary ping requests to addresses already in the project. See th
 
 - Click a button to change its text, text size, colors and icon. **Shift-click** selects more, so one change applies to all of them. Drag a button to move it or swap it with another.
 - **Find an icon** searches more than 7,000 [Material Design Icons](https://pictogrammers.com/library/mdi/), or use your own picture.
+- **Your icons**: click **Choose folder…** and pick a folder of PNG, SVG, JPG or WebP pictures, such as buttons you already made. They appear above the built-in icons, subfolders included, and **Find an icon** searches both. The app only reads the folder. A picture you use is copied into the show, so changing the file later doesn't change the button. Each computer picks its own folder.
+- **Picture covers the whole button** draws the picture full size with the text on top, for a finished button or a blank one with an empty label. Untick it to shrink a logo and leave room for text.
+- **Label strip** adds a colored bar across the bottom, behind the text. Companion still draws the text, in its own font, so you can change it there. Text size 14 fits one line.
+- An SVG that uses a font this computer doesn't have shows another font. Use a PNG of it instead.
+- **Stream Deck Studio** pages are 18 columns wide because Companion counts the two dials as the first and last column. **Studio with an XL below** is for an XL set to start at row 2 in Companion.
 - **Does** makes a button Companion's own **Page up**, **Page number** or **Page down** button.
 - Text can hold a Companion variable, such as `$(internal:time_hms)`. Companion shows its value; the preview here shows its name.
 

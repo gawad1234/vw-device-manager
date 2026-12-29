@@ -831,6 +831,17 @@ export interface ButtonKey {
   iconColor: string
   /** own picture instead of an icon (PNG data URL) */
   image: string | null
+  /** the picture covers the whole button, with the text on top of it */
+  fill?: boolean
+  /** color of a label strip across the bottom, behind the text; unset = none */
+  strip?: string
+}
+
+/** The user's folder of button pictures: paths inside it, with `/`. */
+export interface IconFolder {
+  folder: string
+  files: string[]
+  error?: string
 }
 
 /** One page of buttons for a Stream Deck or other surface (per show). */
@@ -1357,6 +1368,14 @@ export interface VwDeviceManagerApi {
     update: (song: Song) => Promise<Song>
     remove: (id: number) => Promise<void>
     audio: (id: number) => Promise<ArrayBuffer>
+  }
+  /** The user's own button pictures, from a folder on this computer. */
+  iconFolder: {
+    files: () => Promise<IconFolder>
+    /** pick another folder (cancel keeps the current one) */
+    choose: () => Promise<IconFolder>
+    /** one picture as a data URL */
+    read: (file: string) => Promise<string>
   }
   /** Bitfocus Companion's connections (its REST API), from this computer. */
   companion: {

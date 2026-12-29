@@ -79,6 +79,7 @@ const LOCAL_GROUPS = [
   'show:', // Show › Status pings from this computer's network
   'eos:', // this computer's link to the Eos lighting console
   'sacn:', // Program › sACN listens on this computer's network
+  'iconFolder:', // this computer's folder of button pictures
   'companion:' // this computer's link to Bitfocus Companion
 ]
 

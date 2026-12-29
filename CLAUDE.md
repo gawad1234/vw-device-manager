@@ -192,7 +192,8 @@ workspace context and the cross-machine handoff log — check those first.
 - **Button layouts** (per show): `button_layouts` table (`{id, data_json}`, `ButtonLayout`; keys by "row/col"). `shared/button-layout.ts`
   = surfaces, validation, `companionPage` (a Bitfocus Companion page export written in the **4.0 format, version 7**, which every
   newer Companion upgrades on import; no actions). `renderer lib/buttonArt.ts` draws keys/icons (`@mdi/js`, a devDependency loaded
-  on demand); files are saved through `wallpapers:save`. **Send devices to Companion** (`CompanionConnectionsModal`): `shared/companion-connections.ts`
+  on demand); files are saved through `wallpapers:save`. **Your icons**: `main/icon-folder.ts` (`iconFolder:*`, local scope) reads a per-machine
+  folder (`settings.json` → `iconFolder`); the owner's icons must not be committed. `ButtonKey.fill` = picture covers the key, `strip` = label strip color. **Send devices to Companion** (`CompanionConnectionsModal`): `shared/companion-connections.ts`
   = module catalog (ids + address field read from each module's source), suggestions, labels, `planSend`; `main/companion.ts` calls Companion's
   REST API (5.1+; create, then PATCH the IP, retrying 409 until the module runs). Address + API key are per-machine settings. Bitfocus Buttons has no page import, only a whole-configuration archive.
 - **Paperwork templates:** `library.json` → `paperwork` (`PaperworkTemplate[]`, null = never

@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ButtonKey, ButtonLayout, ButtonLayoutInput, ImageFile } from '../../../shared/types'
+import type {
+  ButtonKey,
+  ButtonLayout,
+  ButtonLayoutInput,
+  IconFolder,
+  ImageFile
+} from '../../../shared/types'
 import {
   keyId,
   layoutProblem,
@@ -15,7 +21,8 @@ import {
   loadIcons,
   pictureFiles,
   readPicture,
-  renderKey
+  renderKey,
+  shrinkPicture
 } from '../lib/buttonArt'
 import Field from './Field'
 import Modal, { type ModalControl } from './Modal'
@@ -46,6 +53,46 @@ function KeyFace({ value }: { value: ButtonKey }): React.JSX.Element {
   return <canvas ref={canvas} aria-hidden="true" />
 }
 
+/** Your pictures, shrunk to key size, by path: read once, on first sight. */
+const pictures = new Map<string, Promise<string>>()
+function loadPicture(file: string): Promise<string> {
+  let p = pictures.get(file)
+  if (!p) {
+    p = window.api.iconFolder.read(file).then((url) => shrinkPicture(url, file))
+    p.catch(() => pictures.delete(file)) // e.g. offline in Dropbox: try again next time
+    pictures.set(file, p)
+  }
+  return p
+}
+
+const pictureName = (file: string): string => file.replace(/^.*\//, '').replace(/\.\w+$/, '')
+
+function PictureButton(p: { file: string; onPick: (url: string) => void }): React.JSX.Element {
+  const [url, setUrl] = useState('')
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let current = true
+    loadPicture(p.file).then(
+      (u) => current && setUrl(u),
+      () => current && setFailed(true)
+    )
+    return () => {
+      current = false
+    }
+  }, [p.file])
+  return (
+    <button
+      type="button"
+      title={failed ? `${p.file} can’t be read` : p.file}
+      aria-label={pictureName(p.file)}
+      disabled={!url}
+      onClick={() => p.onPick(url)}
+    >
+      {url ? <img src={url} alt="" /> : failed ? '!' : '…'}
+    </button>
+  )
+}
+
 interface Props {
   layout: ButtonLayout | null
   onClose: () => void
@@ -60,6 +107,7 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
   const [selected, setSelected] = useState<string[]>(['0/0'])
   const [copied, setCopied] = useState<ButtonKey | null>(null)
   const [icons, setIcons] = useState<Record<string, string>>({})
+  const [mine, setMine] = useState<IconFolder>({ folder: '', files: [] })
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
@@ -69,7 +117,13 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
 
   useEffect(() => {
     void loadIcons().then(setIcons)
+    void window.api.iconFolder.files().then(setMine)
   }, [])
+
+  const foundMine = useMemo(() => {
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+    return mine.files.filter((f) => words.every((w) => f.toLowerCase().includes(w)))
+  }, [mine, search])
 
   const found = useMemo(() => {
     const words = search.toLowerCase().split(/\s+/).filter(Boolean)
@@ -133,11 +187,16 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
     e.target.value = '' // so the same file can be picked again
     if (!file) return
     try {
-      set({ image: await readPicture(file), icon: '' })
+      set({ image: await readPicture(file), icon: '', fill: false })
       setError('')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     }
+  }
+
+  async function chooseFolder(): Promise<void> {
+    pictures.clear()
+    setMine(await window.api.iconFolder.choose())
   }
 
   async function persist(): Promise<ButtonLayout | null> {
@@ -289,6 +348,24 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
               {color('color', 'Text color')}
               {color('background', 'Background')}
               {color('iconColor', 'Icon color')}
+              <div className="check-color">
+                <label className="checkbox-field">
+                  <input
+                    type="checkbox"
+                    checked={!!key.strip}
+                    onChange={(e) => set({ strip: e.target.checked ? '#008000' : undefined })}
+                  />
+                  Label strip
+                </label>
+                {key.strip && (
+                  <input
+                    type="color"
+                    aria-label="Label strip color"
+                    value={key.strip}
+                    onChange={(e) => set({ strip: e.target.value })}
+                  />
+                )}
+              </div>
               <div className="span-2" data-immediate>
                 <Field label="Find an icon">
                   <input
@@ -300,6 +377,34 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
                   />
                 </Field>
               </div>
+              <div className="span-2 my-icons-head">
+                <strong>Your icons</strong>
+                <button type="button" className="btn" onClick={() => void chooseFolder()}>
+                  {mine.folder ? 'Change folder…' : 'Choose folder…'}
+                </button>
+              </div>
+              {foundMine.length > 0 && (
+                <div className="icon-results my-icons span-2">
+                  {foundMine.slice(0, MAX_RESULTS).map((f) => (
+                    <PictureButton
+                      key={`${mine.folder}/${f}`}
+                      file={f}
+                      onPick={(image) => set({ image, icon: '', fill: true })}
+                    />
+                  ))}
+                </div>
+              )}
+              <p className="muted span-2 picker-note">
+                {mine.error ||
+                  (!mine.folder
+                    ? 'Pick a folder of PNG, SVG, JPG or WebP pictures to use them here.'
+                    : foundMine.length > MAX_RESULTS
+                      ? `Showing ${MAX_RESULTS} of ${foundMine.length}. Type more to narrow it down.`
+                      : foundMine.length === 0
+                        ? 'None of your pictures match.'
+                        : '')}
+              </p>
+              <strong className="span-2">Built-in icons</strong>
               <div className="icon-results span-2">
                 {found.slice(0, MAX_RESULTS).map((n) => (
                   <button
@@ -308,7 +413,7 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
                     title={iconLabel(n)}
                     aria-label={iconLabel(n)}
                     aria-pressed={key.icon === n}
-                    onClick={() => set({ icon: n, image: null })}
+                    onClick={() => set({ icon: n, image: null, fill: undefined })}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d={icons[n]} />
@@ -316,14 +421,24 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
                   </button>
                 ))}
               </div>
-              <p className="muted span-2">
+              <p className="muted span-2 picker-note">
                 {found.length > MAX_RESULTS
                   ? `Showing ${MAX_RESULTS} of ${found.length}. Type more to narrow it down.`
                   : found.length === 0 && search
                     ? 'No icon matches. Try another word.'
                     : ''}
               </p>
-              <Field label="Or use your own picture" className="span-2">
+              {key.image && (
+                <label className="checkbox-field span-2">
+                  <input
+                    type="checkbox"
+                    checked={!!key.fill}
+                    onChange={(e) => set({ fill: e.target.checked })}
+                  />
+                  Picture covers the whole button, with the text on top
+                </label>
+              )}
+              <Field label="Or use one picture file" className="span-2">
                 <input type="file" accept="image/*" onChange={(e) => void pickPicture(e)} />
               </Field>
             </>
@@ -333,7 +448,7 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
               type="button"
               className="btn"
               disabled={!key.icon && !key.image}
-              onClick={() => set({ icon: '', image: null })}
+              onClick={() => set({ icon: '', image: null, fill: undefined })}
             >
               Remove icon
             </button>
@@ -354,7 +469,7 @@ function ButtonLayoutModal({ layout, onClose, onSaved, onExport }: Props): React
           </div>
         </form>
 
-        <div>
+        <div className="keep-in-view">
           {problem ? (
             <p className="muted">{problem}</p>
           ) : (

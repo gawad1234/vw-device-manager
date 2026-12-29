@@ -61,7 +61,7 @@ Everything lives in **projects** — one `.vwdm` file per show, kept next to its
 - **Test patterns** — PNGs at the exact pixel size of an LED wall (tile borders, tile numbers, the wall's name, and the planned data and power runs, worked out for you or drawn by hand) or a projector (grid, center cross, circle), with your show and company logos. Add moving horizontal and vertical scan lines and export a short looping MP4.
 
 **Control** *(beta, Program mode)*
-- **Button layouts** — design Stream Deck pages (text, colors, 7,000+ icons or your own pictures) and export them as page files for Bitfocus Companion 4.0 or newer, or as PNGs for Bitfocus Buttons and other software. Actions are added in Companion. **Send devices to Companion** creates its connections (Companion 5.1 or newer) from the show's devices with their IPs filled in.
+- **Button layouts** — design Stream Deck pages (text, colors, 7,000+ icons or your own folder of pictures, label strips) and export them as page files for Bitfocus Companion 4.0 or newer, or as PNGs for Bitfocus Buttons and other software. Actions are added in Companion. **Send devices to Companion** creates its connections (Companion 5.1 or newer) from the show's devices with their IPs filled in.
 
 **Show** *(beta, Show mode)*
 - **Status** — pings every device that has a main IP every 30 seconds and shows who is online and who is missing, with each device's config one click away.

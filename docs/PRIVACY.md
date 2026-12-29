@@ -28,7 +28,7 @@ crew and trucking schedules, lighting fixtures and universes, timecode songs and
   logo**, and your **crew directory**.
 - **Per-machine settings** (`settings.json` in the app's data folder) — e.g.
   your recent-projects list, update preference, where your shared library
-  lives, and the switch admin password, SNMP community and Bitfocus Companion
+  lives, where your button picture folder is, and the switch admin password, SNMP community and Bitfocus Companion
   address and API key, which stay on each
   computer and are never synced. Settings are saved in one step so a crash can't
   leave a half-written file; if the file can't be read, the app sets it aside
