@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { dbAll, dbRun, getCurrentDbPath, openDb, withTx } from '../src/main/db.ts'
 import * as repo from '../src/main/repository.ts'
+import { NEW_KEY, NEW_LAYOUT } from '../src/shared/button-layout.ts'
 import { NEW_PATTERN } from '../src/shared/test-pattern.ts'
 import type { OrderItem } from '../src/shared/types.ts'
 
@@ -39,6 +40,19 @@ test('test patterns are saved, updated and removed', async () => {
   repo.deleteTestPattern(old.id)
   repo.deleteTestPattern(saved.id)
   assert.deepEqual(repo.listTestPatterns(), [])
+})
+
+test('button layouts are saved, updated and removed', async () => {
+  await openDb(file('buttons.vwdm'))
+  const saved = repo.saveButtonLayout(null, {
+    ...NEW_LAYOUT,
+    name: 'Video',
+    keys: { '0/0': NEW_KEY }
+  })
+  repo.saveButtonLayout(saved.id, { ...saved, cols: 5 })
+  assert.deepEqual(repo.listButtonLayouts(), [{ ...saved, cols: 5 }])
+  repo.deleteButtonLayout(saved.id)
+  assert.deepEqual(repo.listButtonLayouts(), [])
 })
 
 test('upgrading an old project keeps every port', async () => {

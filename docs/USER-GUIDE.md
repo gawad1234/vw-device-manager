@@ -26,6 +26,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [sACN monitor](#sacn)
 - [Show status](#show-status)
 - [Test patterns](#test-patterns)
+- [Button layouts (Bitfocus Companion)](#button-layouts)
 - [Patching](#patching)
 - [Orders](#orders)
   - [Auto-add kits](#auto-add-kits)
@@ -40,7 +41,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [Syncing to Vectorworks](#syncing-to-vectorworks)
 - [Troubleshooting](#troubleshooting)
 
-The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Four more pages, **Timecode**, **sACN**, **Show status** and **Test patterns**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
+The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Five more pages, **Timecode**, **sACN**, **Show status**, **Test patterns** and **Button layouts**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
 
 ---
 
@@ -57,8 +58,8 @@ The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Pr
 
 At the top of the sidebar a **Prep / Program / Show** filter picks which pages the sidebar lists. Pick one with a click or the arrow keys. The app remembers your choice.
 
-- **Prep** — building the show. Every page in the groups above, except Timecode, sACN, Show status and Test patterns.
-- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn), plus [Test patterns](#test-patterns) under **Video**. A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
+- **Prep** — building the show. Every page in the groups above, except Timecode, sACN, Show status, Test patterns and Button layouts.
+- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn), plus [Test patterns](#test-patterns) under **Video** and [Button layouts](#button-layouts) under **Control**. A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
 - **Show** — running live: [Show status](#show-status), Devices, Configs and Patching.
 
 If something opens a page the current mode doesn't list, the app switches mode and says so.
@@ -389,6 +390,23 @@ If another program on this computer already holds the sACN port (5568), the page
 - Type a name, IP or MAC in **Pull up a config** to narrow the list, then click **Config…** on a row to open that device.
 
 The pings are ordinary ping requests to addresses already in the project. See the [Privacy Policy](PRIVACY.md).
+
+---
+
+## Button layouts
+
+*(beta)* **Program › Control › Button layouts** designs pages of buttons for a Stream Deck or another surface, to use in **Bitfocus Companion** 4.0 or newer. Click **+ Add page**, name it and pick the surface, or type your own columns and rows. Dials and touch strips aren't laid out.
+
+- Click a button to change its text, text size, colors and icon. **Shift-click** selects more, so one change applies to all of them. Drag a button to move it or swap it with another.
+- **Find an icon** searches more than 7,000 [Material Design Icons](https://pictogrammers.com/library/mdi/), or use your own picture.
+- **Does** makes a button Companion's own **Page up**, **Page number** or **Page down** button.
+- Text can hold a Companion variable, such as `$(internal:time_hms)`. Companion shows its value; the preview here shows its name.
+
+**Into Companion** — **Save & export for Companion…** writes a `.companionconfig` file for the page (**Export all for Companion…** writes one per page). In Companion, open **Import / Export**, choose the file and pick the page to put it on. Then add each button's actions in Companion.
+
+> Importing replaces the **whole page** in Companion, including actions already on it. Finish the look first, or import onto a new page.
+
+**Into Bitfocus Buttons or other software** — Buttons can't import a single page. **Save & export pictures…** saves every button as a 288 × 288 PNG, plus its icon alone on a transparent background, to use as images there.
 
 ---
 

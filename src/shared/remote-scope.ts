@@ -40,6 +40,7 @@ const READ = new Set([
   'paperwork:records',
   'songs:list',
   'testPatterns:list',
+  'buttonLayouts:list',
   'timecode:getSettings'
 ])
 

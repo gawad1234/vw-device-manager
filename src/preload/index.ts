@@ -13,6 +13,7 @@ import type {
   CircuitStatusInput,
   DeviceInput,
   ImageFile,
+  ButtonLayoutInput,
   TestPatternInput,
   WallpaperConfig,
   ProjectorConfig,
@@ -140,6 +141,11 @@ const api: VwDeviceManagerApi = {
   },
   projector: {
     saveCommands: (deviceId: number) => invoke('projector:saveCommands', deviceId)
+  },
+  buttonLayouts: {
+    list: () => invoke('buttonLayouts:list'),
+    save: (id: number | null, input: ButtonLayoutInput) => invoke('buttonLayouts:save', id, input),
+    remove: (id: number) => invoke('buttonLayouts:remove', id)
   },
   testPatterns: {
     list: () => invoke('testPatterns:list'),

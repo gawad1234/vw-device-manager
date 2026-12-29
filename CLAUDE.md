@@ -99,7 +99,7 @@ workspace context and the cross-machine handoff log — check those first.
   (`src/shared/types.ts`) to the renderer via `contextBridge`.
 - **Renderer** (`src/renderer/src/`): React UI — `App.tsx` shell with a data-driven
   `NAV` (Network, Cables, Lighting, Paperwork, Schedule, Packing) and `MODE_NAV` per mode
-  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN + Video: Test patterns; Show = Status/Devices/Configs/Patching;
+  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN + Video: Test patterns + Control: Button layouts; Show = Status/Devices/Configs/Patching;
   mode in localStorage `app.mode`). `components/Sidebar.tsx` (+ `Icon.tsx`) is the whole
   shell: mode filter at the top (▶ badge while timecode plays), icon nav, collapsible to an
   80px rail (`sidebar.collapsed`), Show Server + update cards and the project menu
@@ -189,6 +189,10 @@ workspace context and the cross-machine handoff log — check those first.
   `renderer lib/testPattern.ts` (canvas); PNGs and videos are saved through `wallpapers:save`.
   Scan-line MP4s: `renderTestVideo` (WebCodecs + `mediabunny`, a devDependency loaded on demand; 60 fps) encodes I420 frames
   made by `toI420`/`scanRects`/`paintI420`, so the video is always limited-range BT.709.
+- **Button layouts** (per show): `button_layouts` table (`{id, data_json}`, `ButtonLayout`; keys by "row/col"). `shared/button-layout.ts`
+  = surfaces, validation, `companionPage` (a Bitfocus Companion page export written in the **4.0 format, version 7**, which every
+  newer Companion upgrades on import; no actions). `renderer lib/buttonArt.ts` draws keys/icons (`@mdi/js`, a devDependency loaded
+  on demand); files are saved through `wallpapers:save`. Bitfocus Buttons has no page import, only a whole-configuration archive.
 - **Paperwork templates:** `library.json` → `paperwork` (`PaperworkTemplate[]`, null = never
   saved; v2.9.0's `lightingReports` is read once and migrated). `src/shared/paperwork.ts`: sources
   (cables, devices, switchPorts, ports, cases, fixtures) with their fields, `PRESETS`, `DOC_TEMPLATES`

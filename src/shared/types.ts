@@ -767,7 +767,7 @@ export interface ScheduleMeta {
   phases: Record<string, string>
 }
 
-/** A generated file to save: a PNG data URL, or a video's bytes. */
+/** A generated file to save: a PNG data URL, or any other file's bytes. */
 export interface ImageFile {
   name: string
   data: string | Uint8Array
@@ -815,6 +815,34 @@ export interface TestPattern {
 }
 
 export type TestPatternInput = Omit<TestPattern, 'id'>
+
+/** One key of a button layout. */
+export interface ButtonKey {
+  /** the page keys are Companion's own: it draws and runs them */
+  kind: 'button' | 'pageup' | 'pagenum' | 'pagedown'
+  text: string
+  /** Companion's font size, for a 72 px key */
+  size: number
+  color: string
+  background: string
+  /** a Material Design icon's export name (`mdiProjector`), '' = none */
+  icon: string
+  iconColor: string
+  /** own picture instead of an icon (PNG data URL) */
+  image: string | null
+}
+
+/** One page of buttons for a Stream Deck or other surface (per show). */
+export interface ButtonLayout {
+  id: number
+  name: string
+  cols: number
+  rows: number
+  /** used keys by "row/col", counted from 0 at the top left; ones outside the grid are kept but not shown */
+  keys: Record<string, ButtonKey>
+}
+
+export type ButtonLayoutInput = Omit<ButtonLayout, 'id'>
 
 export interface Truck {
   id: number
@@ -1031,6 +1059,12 @@ export interface VwDeviceManagerApi {
     trips: () => Promise<TruckTrip[]>
     saveTrip: (id: number | null, input: TruckTripInput) => Promise<TruckTrip>
     removeTrip: (id: number) => Promise<void>
+  }
+  /** Stream Deck pages for Bitfocus Companion (per show). */
+  buttonLayouts: {
+    list: () => Promise<ButtonLayout[]>
+    save: (id: number | null, input: ButtonLayoutInput) => Promise<ButtonLayout>
+    remove: (id: number) => Promise<void>
   }
   /** LED wall and projector test patterns (per show). */
   testPatterns: {

@@ -56,6 +56,7 @@ import type {
   CableTypeInput,
   DeviceInput,
   ImageFile,
+  ButtonLayoutInput,
   TestPatternInput,
   WallpaperConfig,
   ExportOptions,
@@ -189,6 +190,11 @@ export function registerIpcHandlers(): void {
     if (!db) throw new Error('Open a project first.')
     return audioDirFor(db)
   }
+  handle('buttonLayouts:list', () => repo.listButtonLayouts())
+  handle('buttonLayouts:save', (_e, id: number | null, input: ButtonLayoutInput) =>
+    repo.saveButtonLayout(id, input)
+  )
+  handle('buttonLayouts:remove', (_e, id: number) => repo.deleteButtonLayout(id))
   handle('testPatterns:list', () => repo.listTestPatterns())
   handle('testPatterns:save', (_e, id: number | null, input: TestPatternInput) =>
     repo.saveTestPattern(id, input)
@@ -347,12 +353,12 @@ export function registerIpcHandlers(): void {
     return res.filePath
   })
 
-  // Save generated PNGs and videos (wallpapers, test patterns) to a folder the user picks.
+  // Save generated files (wallpapers, test patterns, button layouts) to a folder the user picks.
   handle(
     'wallpapers:save',
     async (_e, files: ImageFile[]): Promise<number> => {
       const res = await dialog.showOpenDialog({
-        title: 'Save images to folder',
+        title: 'Save to folder',
         properties: ['openDirectory', 'createDirectory']
       })
       if (res.canceled || !res.filePaths[0]) return -1
