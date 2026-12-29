@@ -26,6 +26,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [sACN monitor](#sacn)
 - [Show status](#show-status)
 - [Test patterns](#test-patterns)
+- [Button layouts (Bitfocus Companion)](#button-layouts)
 - [Patching](#patching)
 - [Orders](#orders)
   - [Auto-add kits](#auto-add-kits)
@@ -40,7 +41,7 @@ The complete reference for beta testers. For a fast first run, see the **[Quick 
 - [Syncing to Vectorworks](#syncing-to-vectorworks)
 - [Troubleshooting](#troubleshooting)
 
-The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Four more pages, **Timecode**, **sACN**, **Show status** and **Test patterns**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
+The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Projectors, Wallpapers, Software), **Cables** (Cables, Patching, Loom labels), **Lighting** (Fixtures, Universes, Fixture types), **Paperwork** (Orders, Paperwork), **Schedule** (Crew, Trucking) and **Packing** (Case labels, Cases), with **Settings** at the bottom. Five more pages, **Timecode**, **sACN**, **Show status**, **Test patterns** and **Button layouts**, live in the [modes](#the-sidebar-and-modes). Every button and row can be reached with Tab, and Enter opens a row.
 
 ---
 
@@ -57,8 +58,8 @@ The left sidebar groups pages by job: **Network** (Devices, Subnets, Configs, Pr
 
 At the top of the sidebar a **Prep / Program / Show** filter picks which pages the sidebar lists. Pick one with a click or the arrow keys. The app remembers your choice.
 
-- **Prep** — building the show. Every page in the groups above, except Timecode, sACN, Show status and Test patterns.
-- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn), plus [Test patterns](#test-patterns) under **Video**. A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
+- **Prep** — building the show. Every page in the groups above, except Timecode, sACN, Show status, Test patterns and Button layouts.
+- **Program** — at the lighting desk: [Timecode](#timecode), Fixtures, Universes and [sACN](#sacn), plus [Test patterns](#test-patterns) under **Video** and [Button layouts](#button-layouts) under **Control**. A **▶** shows on the Program button while a song is playing, so you can see it from another mode.
 - **Show** — running live: [Show status](#show-status), Devices, Configs and Patching.
 
 If something opens a page the current mode doesn't list, the app switches mode and says so.
@@ -389,6 +390,37 @@ If another program on this computer already holds the sACN port (5568), the page
 - Type a name, IP or MAC in **Pull up a config** to narrow the list, then click **Config…** on a row to open that device.
 
 The pings are ordinary ping requests to addresses already in the project. See the [Privacy Policy](PRIVACY.md).
+
+---
+
+## Button layouts
+
+*(beta)* **Program › Control › Button layouts** designs pages of buttons for a Stream Deck or another surface, to use in **Bitfocus Companion** 4.0 or newer. Click **+ Add page**, name it and pick the surface, or type your own columns and rows. Dials and touch strips aren't laid out.
+
+- Click a button to change its text, text size, colors and icon. **Shift-click** selects more, so one change applies to all of them. Drag a button to move it or swap it with another.
+- **Find an icon** searches more than 7,000 [Material Design Icons](https://pictogrammers.com/library/mdi/), or use your own picture.
+- **Your icons**: click **Choose folder…** and pick a folder of PNG, SVG, JPG or WebP pictures, such as buttons you already made. They appear above the built-in icons, subfolders included, and **Find an icon** searches both. The app only reads the folder. A picture you use is copied into the show, so changing the file later doesn't change the button. Each computer picks its own folder.
+- **Picture covers the whole button** draws the picture full size with the text on top, for a finished button or a blank one with an empty label. Untick it to shrink a logo and leave room for text.
+- **Label strip** adds a colored bar across the bottom, behind the text. Companion still draws the text, in its own font, so you can change it there. Text size 14 fits one line.
+- An SVG that uses a font this computer doesn't have shows another font. Use a PNG of it instead.
+- **Stream Deck Studio** pages are 18 columns wide because Companion counts the two dials as the first and last column. **Studio with an XL below** is for an XL set to start at row 2 in Companion.
+- **Does** makes a button Companion's own **Page up**, **Page number** or **Page down** button.
+- Text can hold a Companion variable, such as `$(internal:time_hms)`. Companion shows its value; the preview here shows its name.
+
+**Into Companion** — **Save & export for Companion…** writes a `.companionconfig` file for the page (**Export all for Companion…** writes one per page). In Companion, open **Import / Export**, choose the file and pick the page to put it on. Then add each button's actions in Companion.
+
+> Importing replaces the **whole page** in Companion, including actions already on it. Finish the look first, or import onto a new page.
+
+**Devices as connections** — **⋯ → Send devices to Companion…** creates a Companion connection for each device you tick, with its IP filled in. It needs Companion 5.1 or newer.
+
+1. In Companion, open **Settings › Protocols › REST API**, turn it on and add an API key with the **connections** and **write** permissions.
+2. In the app, type Companion's address (port 8000 unless you type another), paste the key and click **Check Companion**.
+3. Check the module picked for each device. It's a suggestion from the device's name and type; choose another, or **None**.
+4. Click **Send**. Companion downloads a module the first time it's used, so that computer needs internet then.
+
+The address sent is the device's main IP (a switch's management IP). Logins and passwords are never sent: add them in Companion, where the list says so. A device that already has a connection with the same name isn't added twice, and a different IP typed in Companion is only replaced if you tick that row. Modules on the list: Panasonic projectors, AJA HELO and KUMO, NETGEAR AV Line, Adder XDIP, ETC Eos, Disguise (OSC), Blackmagic ATEM and Videohub, Lightware, NovaStar, QLab, APC and PJLink. Decimator converters and the NovaStar MCTRL R5 aren't covered.
+
+**Into Bitfocus Buttons or other software** — Buttons can't import a single page. **Save & export pictures…** saves every button as a 288 × 288 PNG, plus its icon alone on a transparent background, to use as images there.
 
 ---
 

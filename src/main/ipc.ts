@@ -31,6 +31,9 @@ import { generateInstallScript, INSTALL_BAT, kitFileNames } from './software-kit
 import { printStickers, printStickerTest } from './stickers'
 import * as lighting from './lightwright-sync'
 import { eos } from './eos'
+import * as companion from './companion'
+import { chooseIconFolder, getIconFolder, readIcon } from './icon-folder'
+import type { CompanionSend } from '../shared/companion-connections'
 import { audioDirFor, getCurrentDbPath } from './db'
 import { defaultOffset } from '../shared/timecode'
 import { checkHostsOnce } from './reachability'
@@ -56,6 +59,7 @@ import type {
   CableTypeInput,
   DeviceInput,
   ImageFile,
+  ButtonLayoutInput,
   TestPatternInput,
   WallpaperConfig,
   ExportOptions,
@@ -189,6 +193,11 @@ export function registerIpcHandlers(): void {
     if (!db) throw new Error('Open a project first.')
     return audioDirFor(db)
   }
+  handle('buttonLayouts:list', () => repo.listButtonLayouts())
+  handle('buttonLayouts:save', (_e, id: number | null, input: ButtonLayoutInput) =>
+    repo.saveButtonLayout(id, input)
+  )
+  handle('buttonLayouts:remove', (_e, id: number) => repo.deleteButtonLayout(id))
   handle('testPatterns:list', () => repo.listTestPatterns())
   handle('testPatterns:save', (_e, id: number | null, input: TestPatternInput) =>
     repo.saveTestPattern(id, input)
@@ -262,6 +271,12 @@ export function registerIpcHandlers(): void {
   })
   handle('timecode:getSettings', () => repo.getTimecodeSettings())
   handle('timecode:setSettings', (_e, s: TimecodeSettings) => repo.setTimecodeSettings(s))
+  handle('iconFolder:files', () => getIconFolder())
+  handle('iconFolder:choose', () => chooseIconFolder())
+  handle('iconFolder:read', (_e, file: string) => readIcon(file))
+  handle('companion:getSettings', () => companion.getSettings())
+  handle('companion:check', (_e, address: string, key: string) => companion.check(address, key))
+  handle('companion:send', (_e, item: CompanionSend) => companion.send(item))
   handle('eos:connect', (_e, host: string) => eos.connect(host))
   handle('eos:disconnect', () => eos.disconnect())
   handle('eos:status', () => eos.status())
@@ -347,12 +362,12 @@ export function registerIpcHandlers(): void {
     return res.filePath
   })
 
-  // Save generated PNGs and videos (wallpapers, test patterns) to a folder the user picks.
+  // Save generated files (wallpapers, test patterns, button layouts) to a folder the user picks.
   handle(
     'wallpapers:save',
     async (_e, files: ImageFile[]): Promise<number> => {
       const res = await dialog.showOpenDialog({
-        title: 'Save images to folder',
+        title: 'Save to folder',
         properties: ['openDirectory', 'createDirectory']
       })
       if (res.canceled || !res.filePaths[0]) return -1

@@ -15,7 +15,7 @@ other connections (listed below) stay on your local network.
 ## What data the app handles, and where it lives
 
 Everything you enter — devices, networks/VLANs, cables, shop orders, case
-labels, cases, patching, projector and wallpaper setups, test patterns, software install kits,
+labels, cases, patching, projector and wallpaper setups, test patterns, button layouts, software install kits,
 crew and trucking schedules, lighting fixtures and universes, timecode songs and their cue lists, and your company/show branding — is stored in
 **files on your own computer**:
 
@@ -28,7 +28,8 @@ crew and trucking schedules, lighting fixtures and universes, timecode songs and
   logo**, and your **crew directory**.
 - **Per-machine settings** (`settings.json` in the app's data folder) — e.g.
   your recent-projects list, update preference, where your shared library
-  lives, and the switch admin password and SNMP community, which stay on each
+  lives, where your button picture folder is, and the switch admin password, SNMP community and Bitfocus Companion
+  address and API key, which stay on each
   computer and are never synced. Settings are saved in one step so a crash can't
   leave a half-written file; if the file can't be read, the app sets it aside
   as `settings.json.unreadable-<time>` (still on your computer) and starts fresh.
@@ -106,6 +107,13 @@ usage statistics, crash reports, your IP address, or any personal information.
    login in encrypted form, into the switch over the USB cable. To list the ports,
    macOS may ask for Bluetooth access, because Bluetooth serial ports are in the
    same list; the app does nothing else with Bluetooth.
+
+7. **Bitfocus Companion (Program › Button layouts, your own computer or network).**
+   When you click **Check Companion** or **Send**, the app connects to the Companion
+   address you typed, using the API key you pasted. It reads Companion's list of
+   connections and sends the names, IP addresses and module choice of the devices
+   you ticked. It sends no logins of those devices. The connection is plain HTTP, so use it
+   on a network you trust.
 
 Apart from these, the app makes no outbound connections. (Lighting sync with
 Vectorworks is not a network connection: the app reads and writes the exchange

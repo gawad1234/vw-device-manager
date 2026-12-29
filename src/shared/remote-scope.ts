@@ -40,6 +40,7 @@ const READ = new Set([
   'paperwork:records',
   'songs:list',
   'testPatterns:list',
+  'buttonLayouts:list',
   'timecode:getSettings'
 ])
 
@@ -77,7 +78,9 @@ const LOCAL_GROUPS = [
   'library:',
   'show:', // Show › Status pings from this computer's network
   'eos:', // this computer's link to the Eos lighting console
-  'sacn:' // Program › sACN listens on this computer's network
+  'sacn:', // Program › sACN listens on this computer's network
+  'iconFolder:', // this computer's folder of button pictures
+  'companion:' // this computer's link to Bitfocus Companion
 ]
 
 /** Anything not listed is a write — refused while joined, so a new channel is safe by default. */
@@ -93,14 +96,14 @@ export function remoteReadable(channel: string): boolean {
   return channelScope(channel) === 'read'
 }
 
-/** "192.168.1.20:8787", "http://host.local:8787/" → "http://host.local:8787"; no port → the Show Server default, 8787. */
-export function normalizeAddress(address: string): string | null {
+/** "192.168.1.20:8787", "http://host.local:8787/" → "http://host.local:8787"; no port → the default one (the Show Server's 8787). */
+export function normalizeAddress(address: string, port = 8787): string | null {
   const a = address
     .trim()
     .replace(/^https?:\/\//i, '')
     .replace(/\/+$/, '')
   if (!/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(a)) return null
-  return 'http://' + (a.includes(':') ? a : `${a}:8787`)
+  return 'http://' + (a.includes(':') ? a : `${a}:${port}`)
 }
 
 /** What a read says while the host can't be reached — the header banner already says so. */

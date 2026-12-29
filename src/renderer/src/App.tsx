@@ -23,6 +23,7 @@ import PaperworkPage from './pages/PaperworkPage'
 import SettingsPage from './pages/SettingsPage'
 import TimecodePage from './pages/TimecodePage'
 import ShowStatusPage from './pages/ShowStatusPage'
+import ButtonLayoutsPage from './pages/ButtonLayoutsPage'
 import TestPatternsPage from './pages/TestPatternsPage'
 import Sidebar from './components/Sidebar'
 import './assets/shell.css'
@@ -50,6 +51,7 @@ type Tab =
   | 'timecode'
   | 'showstatus'
   | 'testpatterns'
+  | 'buttonlayouts'
   | 'settings'
 
 type NavGroup = { key: string; label: string; items: [Tab, string][] }
@@ -132,7 +134,8 @@ const MODE_NAV: Record<Mode, NavGroup[]> = {
         ['sacn', 'sACN']
       ]
     },
-    { key: 'video', label: 'Video', items: [['testpatterns', 'Test patterns']] }
+    { key: 'video', label: 'Video', items: [['testpatterns', 'Test patterns']] },
+    { key: 'control', label: 'Control', items: [['buttonlayouts', 'Button layouts']] }
   ],
   show: [
     { key: 'show', label: 'Show', items: [['showstatus', 'Status']] },
@@ -439,6 +442,8 @@ function App(): React.JSX.Element {
             />
           ) : tab === 'testpatterns' ? (
             <TestPatternsPage key={project?.path} devices={devices} />
+          ) : tab === 'buttonlayouts' ? (
+            <ButtonLayoutsPage key={project?.path} />
           ) : tab === 'paperwork' ? (
             <PaperworkPage key={`${project?.path}|${paperworkFocus}`} focusId={paperworkFocus} />
           ) : (

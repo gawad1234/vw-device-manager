@@ -99,7 +99,7 @@ workspace context and the cross-machine handoff log — check those first.
   (`src/shared/types.ts`) to the renderer via `contextBridge`.
 - **Renderer** (`src/renderer/src/`): React UI — `App.tsx` shell with a data-driven
   `NAV` (Network, Cables, Lighting, Paperwork, Schedule, Packing) and `MODE_NAV` per mode
-  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN + Video: Test patterns; Show = Status/Devices/Configs/Patching;
+  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN + Video: Test patterns + Control: Button layouts; Show = Status/Devices/Configs/Patching;
   mode in localStorage `app.mode`). `components/Sidebar.tsx` (+ `Icon.tsx`) is the whole
   shell: mode filter at the top (▶ badge while timecode plays), icon nav, collapsible to an
   80px rail (`sidebar.collapsed`), Show Server + update cards and the project menu
@@ -189,6 +189,13 @@ workspace context and the cross-machine handoff log — check those first.
   `renderer lib/testPattern.ts` (canvas); PNGs and videos are saved through `wallpapers:save`.
   Scan-line MP4s: `renderTestVideo` (WebCodecs + `mediabunny`, a devDependency loaded on demand; 60 fps) encodes I420 frames
   made by `toI420`/`scanRects`/`paintI420`, so the video is always limited-range BT.709.
+- **Button layouts** (per show): `button_layouts` table (`{id, data_json}`, `ButtonLayout`; keys by "row/col"). `shared/button-layout.ts`
+  = surfaces, validation, `companionPage` (a Bitfocus Companion page export written in the **4.0 format, version 7**, which every
+  newer Companion upgrades on import; no actions). `renderer lib/buttonArt.ts` draws keys/icons (`@mdi/js`, a devDependency loaded
+  on demand); files are saved through `wallpapers:save`. **Your icons**: `main/icon-folder.ts` (`iconFolder:*`, local scope) reads a per-machine
+  folder (`settings.json` → `iconFolder`); the owner's icons must not be committed. `ButtonKey.fill` = picture covers the key, `strip` = label strip color. **Send devices to Companion** (`CompanionConnectionsModal`): `shared/companion-connections.ts`
+  = module catalog (ids + address field read from each module's source), suggestions, labels, `planSend`; `main/companion.ts` calls Companion's
+  REST API (5.1+; create, then PATCH the IP, retrying 409 until the module runs). Address + API key are per-machine settings. Bitfocus Buttons has no page import, only a whole-configuration archive.
 - **Paperwork templates:** `library.json` → `paperwork` (`PaperworkTemplate[]`, null = never
   saved; v2.9.0's `lightingReports` is read once and migrated). `src/shared/paperwork.ts`: sources
   (cables, devices, switchPorts, ports, cases, fixtures) with their fields, `PRESETS`, `DOC_TEMPLATES`

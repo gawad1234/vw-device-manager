@@ -3,6 +3,7 @@ import type { TableStyle } from './table-style'
 import type { PaperworkHeader } from './paperwork-header'
 import type { ChecklistStep } from './checklist'
 import type { Fps } from './timecode'
+import type { CompanionConnection, CompanionSend } from './companion-connections'
 export interface Subnet {
   id: number
   name: string
@@ -767,7 +768,7 @@ export interface ScheduleMeta {
   phases: Record<string, string>
 }
 
-/** A generated file to save: a PNG data URL, or a video's bytes. */
+/** A generated file to save: a PNG data URL, or any other file's bytes. */
 export interface ImageFile {
   name: string
   data: string | Uint8Array
@@ -815,6 +816,45 @@ export interface TestPattern {
 }
 
 export type TestPatternInput = Omit<TestPattern, 'id'>
+
+/** One key of a button layout. */
+export interface ButtonKey {
+  /** the page keys are Companion's own: it draws and runs them */
+  kind: 'button' | 'pageup' | 'pagenum' | 'pagedown'
+  text: string
+  /** Companion's font size, for a 72 px key */
+  size: number
+  color: string
+  background: string
+  /** a Material Design icon's export name (`mdiProjector`), '' = none */
+  icon: string
+  iconColor: string
+  /** own picture instead of an icon (PNG data URL) */
+  image: string | null
+  /** the picture covers the whole button, with the text on top of it */
+  fill?: boolean
+  /** color of a label strip across the bottom, behind the text; unset = none */
+  strip?: string
+}
+
+/** The user's folder of button pictures: paths inside it, with `/`. */
+export interface IconFolder {
+  folder: string
+  files: string[]
+  error?: string
+}
+
+/** One page of buttons for a Stream Deck or other surface (per show). */
+export interface ButtonLayout {
+  id: number
+  name: string
+  cols: number
+  rows: number
+  /** used keys by "row/col", counted from 0 at the top left; ones outside the grid are kept but not shown */
+  keys: Record<string, ButtonKey>
+}
+
+export type ButtonLayoutInput = Omit<ButtonLayout, 'id'>
 
 export interface Truck {
   id: number
@@ -1031,6 +1071,12 @@ export interface VwDeviceManagerApi {
     trips: () => Promise<TruckTrip[]>
     saveTrip: (id: number | null, input: TruckTripInput) => Promise<TruckTrip>
     removeTrip: (id: number) => Promise<void>
+  }
+  /** Stream Deck pages for Bitfocus Companion (per show). */
+  buttonLayouts: {
+    list: () => Promise<ButtonLayout[]>
+    save: (id: number | null, input: ButtonLayoutInput) => Promise<ButtonLayout>
+    remove: (id: number) => Promise<void>
   }
   /** LED wall and projector test patterns (per show). */
   testPatterns: {
@@ -1322,6 +1368,22 @@ export interface VwDeviceManagerApi {
     update: (song: Song) => Promise<Song>
     remove: (id: number) => Promise<void>
     audio: (id: number) => Promise<ArrayBuffer>
+  }
+  /** The user's own button pictures, from a folder on this computer. */
+  iconFolder: {
+    files: () => Promise<IconFolder>
+    /** pick another folder (cancel keeps the current one) */
+    choose: () => Promise<IconFolder>
+    /** one picture as a data URL */
+    read: (file: string) => Promise<string>
+  }
+  /** Bitfocus Companion's connections (its REST API), from this computer. */
+  companion: {
+    /** the API key itself never leaves the main process */
+    getSettings: () => Promise<{ address: string; hasKey: boolean }>
+    /** saves the address and key (blank = keep the saved key), then lists Companion's connections */
+    check: (address: string, key: string) => Promise<CompanionConnection[]>
+    send: (item: CompanionSend) => Promise<void>
   }
   /** The ETC Eos console (OSC over TCP), from this computer. */
   eos: {

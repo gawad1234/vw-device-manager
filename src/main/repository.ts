@@ -26,6 +26,8 @@ import type {
   OrderExportFormatInput,
   OrderKit,
   KitAddon,
+  ButtonLayout,
+  ButtonLayoutInput,
   TestPattern,
   TestPatternInput,
   WallpaperConfig,
@@ -1236,7 +1238,14 @@ export function mergeCircuits(
 // ---- Crew + trucking schedule (per show) ---------------------------------
 // Rows are {id, data_json}; these three helpers serve all three tables.
 
-type JsonTable = 'crew_assignments' | 'trucks' | 'truck_trips' | 'fixtures' | 'songs' | 'test_patterns'
+type JsonTable =
+  | 'crew_assignments'
+  | 'trucks'
+  | 'truck_trips'
+  | 'fixtures'
+  | 'songs'
+  | 'test_patterns'
+  | 'button_layouts'
 
 function listJsonRows<T>(table: JsonTable): T[] {
   return queryAll(`SELECT id, data_json FROM ${table} ORDER BY id`).map(
@@ -1318,6 +1327,13 @@ export const listTestPatterns = (): TestPattern[] =>
 export const saveTestPattern = (id: number | null, input: TestPatternInput): TestPattern =>
   saveJsonRow<TestPattern>('test_patterns', id, input)
 export const deleteTestPattern = (id: number): void => deleteJsonRow('test_patterns', id)
+
+// ---- Button layouts (per show) -------------------------------------------
+
+export const listButtonLayouts = (): ButtonLayout[] => listJsonRows<ButtonLayout>('button_layouts')
+export const saveButtonLayout = (id: number | null, input: ButtonLayoutInput): ButtonLayout =>
+  saveJsonRow<ButtonLayout>('button_layouts', id, input)
+export const deleteButtonLayout = (id: number): void => deleteJsonRow('button_layouts', id)
 
 // ---- Timecode songs (per show) -------------------------------------------
 

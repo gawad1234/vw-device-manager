@@ -4,6 +4,7 @@ import type { PaperworkSource, PaperworkTemplate } from '../shared/paperwork'
 import type { TableStyle } from '../shared/table-style'
 import type { PaperworkHeader } from '../shared/paperwork-header'
 import type { ChecklistStep } from '../shared/checklist'
+import type { CompanionSend } from '../shared/companion-connections'
 import type {
   FixtureInput,
   FixtureType,
@@ -13,6 +14,7 @@ import type {
   CircuitStatusInput,
   DeviceInput,
   ImageFile,
+  ButtonLayoutInput,
   TestPatternInput,
   WallpaperConfig,
   ProjectorConfig,
@@ -140,6 +142,11 @@ const api: VwDeviceManagerApi = {
   },
   projector: {
     saveCommands: (deviceId: number) => invoke('projector:saveCommands', deviceId)
+  },
+  buttonLayouts: {
+    list: () => invoke('buttonLayouts:list'),
+    save: (id: number | null, input: ButtonLayoutInput) => invoke('buttonLayouts:save', id, input),
+    remove: (id: number) => invoke('buttonLayouts:remove', id)
   },
   testPatterns: {
     list: () => invoke('testPatterns:list'),
@@ -334,6 +341,16 @@ const api: VwDeviceManagerApi = {
       invoke('songs:audio', id).then((b: Uint8Array<ArrayBuffer>) =>
         b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
       )
+  },
+  iconFolder: {
+    files: () => invoke('iconFolder:files'),
+    choose: () => invoke('iconFolder:choose'),
+    read: (file: string) => invoke('iconFolder:read', file)
+  },
+  companion: {
+    getSettings: () => invoke('companion:getSettings'),
+    check: (address: string, key: string) => invoke('companion:check', address, key),
+    send: (item: CompanionSend) => invoke('companion:send', item)
   },
   eos: {
     connect: (host: string) => invoke('eos:connect', host),

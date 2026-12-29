@@ -36,8 +36,8 @@ The app is **not code-signed** yet (that costs money we're skipping during the b
 
 Everything lives in **projects** — one `.vwdm` file per show, kept next to its `.vwx` drawing. Use the project menu at the bottom of the sidebar to make a new one, open another, or save a copy. The sidebar groups pages by job, and a **Prep / Program / Show** filter at its top picks how much of the app you see:
 
-- **Prep** — building the show: the pages below, except Timecode, sACN, Status and Test patterns.
-- **Program** — at the lighting desk: **Timecode**, **Fixtures**, **Universes** and **sACN**, plus **Test patterns** under **Video**. A ▶ appears on the button while a song is playing.
+- **Prep** — building the show: the pages below, except Timecode, sACN, Status, Test patterns and Button layouts.
+- **Program** — at the lighting desk: **Timecode**, **Fixtures**, **Universes** and **sACN**, plus **Test patterns** under **Video** and **Button layouts** under **Control**. A ▶ appears on the button while a song is playing.
 - **Show** — running live: **Show › Status**, plus Devices, Configs and Patching.
 
 **Network**
@@ -59,6 +59,9 @@ Everything lives in **projects** — one `.vwdm` file per show, kept next to its
 
 **Video** *(Program mode)*
 - **Test patterns** — PNGs at the exact pixel size of an LED wall (tile borders, tile numbers, the wall's name, and the planned data and power runs, worked out for you or drawn by hand) or a projector (grid, center cross, circle), with your show and company logos. Add moving horizontal and vertical scan lines and export a short looping MP4.
+
+**Control** *(beta, Program mode)*
+- **Button layouts** — design Stream Deck pages (text, colors, 7,000+ icons or your own folder of pictures, label strips) and export them as page files for Bitfocus Companion 4.0 or newer, or as PNGs for Bitfocus Buttons and other software. Actions are added in Companion. **Send devices to Companion** creates its connections (Companion 5.1 or newer) from the show's devices with their IPs filled in.
 
 **Show** *(beta, Show mode)*
 - **Status** — pings every device that has a main IP every 30 seconds and shows who is online and who is missing, with each device's config one click away.
