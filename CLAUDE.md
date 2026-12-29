@@ -95,7 +95,7 @@ workspace context and the cross-machine handoff log — check those first.
   (`src/shared/types.ts`) to the renderer via `contextBridge`.
 - **Renderer** (`src/renderer/src/`): React UI — `App.tsx` shell with a data-driven
   `NAV` (Network, Cables, Lighting, Paperwork, Schedule, Packing) and `MODE_NAV` per mode
-  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN; Show = Status/Devices/Configs/Patching;
+  (Prep = `NAV`; Program = Timecode/Fixtures/Universes/sACN + Video: Test patterns; Show = Status/Devices/Configs/Patching;
   mode in localStorage `app.mode`). `components/Sidebar.tsx` (+ `Icon.tsx`) is the whole
   shell: mode filter at the top (▶ badge while timecode plays), icon nav, collapsible to an
   80px rail (`sidebar.collapsed`), Show Server + update cards and the project menu
@@ -179,6 +179,12 @@ workspace context and the cross-machine handoff log — check those first.
   `notes`/`mode` are app-only). Project meta `lighting` = `{exchangePath, syncOn, universes:
   {[n]: {deviceId, label}}}`; `lightingVw` = the last Vectorworks field list/header/universe table.
   `library.json` → `fixtureTypes` (`{name, modes: [{name, footprint}]}`, shared).
+- **Test patterns** (per show): `test_patterns` table (`{id, data_json}`, `TestPattern`). `shared/test-pattern.ts`
+  = size, validation, `wallRoute` (automatic tiles per port in cable order, seen from the front) and the hand-drawn
+  runs (`dataRuns` when `dataByHand`, `powerRuns`; `addTile`/`undoTile`); drawing is
+  `renderer lib/testPattern.ts` (canvas); PNGs and videos are saved through `wallpapers:save`.
+  Scan-line MP4s: `renderTestVideo` (WebCodecs + `mediabunny`, a devDependency loaded on demand; 60 fps) encodes I420 frames
+  made by `toI420`/`scanRects`/`paintI420`, so the video is always limited-range BT.709.
 - **Paperwork templates:** `library.json` → `paperwork` (`PaperworkTemplate[]`, null = never
   saved; v2.9.0's `lightingReports` is read once and migrated). `src/shared/paperwork.ts`: sources
   (cables, devices, switchPorts, ports, cases, fixtures) with their fields, `PRESETS`, `DOC_TEMPLATES`

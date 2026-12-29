@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Device Manager**
-Effective date: November 23, 2026
+Effective date: December 22, 2026
 Provided by: Gabriel Awad ("we", "us") — contact: gabriel@gabrielawad.com
 
 ## The short version
@@ -15,7 +15,7 @@ other connections (listed below) stay on your local network.
 ## What data the app handles, and where it lives
 
 Everything you enter — devices, networks/VLANs, cables, shop orders, case
-labels, cases, patching, projector and wallpaper setups, software install kits,
+labels, cases, patching, projector and wallpaper setups, test patterns, software install kits,
 crew and trucking schedules, lighting fixtures and universes, timecode songs and their cue lists, and your company/show branding — is stored in
 **files on your own computer**:
 

@@ -45,6 +45,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "jszip": "3.10.1",
+    "mediabunny": "^1.66.8",
     "pdfjs-dist": "6.4.299",
     "prettier": "^3.7.4",
     "react": "^19.2.1",
