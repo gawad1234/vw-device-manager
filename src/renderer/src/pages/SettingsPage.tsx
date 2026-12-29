@@ -487,7 +487,7 @@ function SettingsPage({ cableTypes, categories, onChanged }: Props): React.JSX.E
                 checked={swCfg.monitoring.m4300Snmp}
                 onChange={(e) => saveMon({ m4300Snmp: e.target.checked })}
               />
-              M4300 SNMP commands (firmware 12)
+              M4300 SNMP commands for every switch (a switch whose model says M4300 gets them anyway)
             </label>
             <label className="checkbox-field">
               <input

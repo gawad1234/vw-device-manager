@@ -189,7 +189,7 @@ function SwitchConsoleModal({ deviceId, name, onClose }: Props): React.JSX.Eleme
         Plug the switch&rsquo;s USB console into this computer, then pick its port. The app logs in,
         types this switch&rsquo;s config ({commands.length} lines) and saves it. Typing it{' '}
         <strong>adds to</strong> what&rsquo;s on the switch, so factory-reset a used switch first.
-        An M4350 needs NETGEAR&rsquo;s Silicon Labs CP210x USB console driver on this computer.
+        M4300 and M4350 consoles need NETGEAR&rsquo;s Silicon Labs CP210x USB console driver on this computer.
       </p>
       {weakLogin && <div className="banner banner-error">{weakLogin}</div>}
       {checks.map((c, i) => (

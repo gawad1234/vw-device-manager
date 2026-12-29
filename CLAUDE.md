@@ -77,7 +77,9 @@ workspace context and the cross-machine handoff log — check those first.
     offset + printer nudge, printToPDF at the sheet's page size; test page; marks
     cables labeled. Element rendering is shared with case labels via
     `caselabels.ts` → `elementsHtml(elements, resolve, …)` + `AUTOFIT_SCRIPT`.
-  - `switch-config.ts` — NETGEAR M4350 config generator. **Program over USB** (DeviceModal →
+  - `switch-config.ts` — NETGEAR M4350/M4250 config generator; a switch whose drawing model
+    (`deviceType`) says M4300 gets the firmware-12 differences (`isM4300`: 3-step SNMP community,
+    `sntp client mode broadcast`). A reset M4300 makes you log in again with the new password. **Program over USB** (DeviceModal →
     `SwitchConsoleModal`) types it into the switch's console via **Web Serial** in the renderer
     (no native module; `index.ts` answers `select-serial-port` with a port-picker dialog) driven by
     the pure `shared/switch-console.ts` (login/enable, prompt-wait per line, error stop, `write memory`;
