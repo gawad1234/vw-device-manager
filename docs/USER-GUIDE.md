@@ -406,6 +406,15 @@ The pings are ordinary ping requests to addresses already in the project. See th
 
 > Importing replaces the **whole page** in Companion, including actions already on it. Finish the look first, or import onto a new page.
 
+**Devices as connections** — **⋯ → Send devices to Companion…** creates a Companion connection for each device you tick, with its IP filled in. It needs Companion 5.1 or newer.
+
+1. In Companion, open **Settings › Protocols › REST API**, turn it on and add an API key with the **connections** and **write** permissions.
+2. In the app, type Companion's address (port 8000 unless you type another), paste the key and click **Check Companion**.
+3. Check the module picked for each device. It's a suggestion from the device's name and type; choose another, or **None**.
+4. Click **Send**. Companion downloads a module the first time it's used, so that computer needs internet then.
+
+The address sent is the device's main IP (a switch's management IP). Logins and passwords are never sent: add them in Companion, where the list says so. A device that already has a connection with the same name isn't added twice, and a different IP typed in Companion is only replaced if you tick that row. Modules on the list: Panasonic projectors, AJA HELO and KUMO, NETGEAR AV Line, Adder XDIP, ETC Eos, Disguise (OSC), Blackmagic ATEM and Videohub, Lightware, NovaStar, QLab, APC and PJLink. Decimator converters and the NovaStar MCTRL R5 aren't covered.
+
 **Into Bitfocus Buttons or other software** — Buttons can't import a single page. **Save & export pictures…** saves every button as a 288 × 288 PNG, plus its icon alone on a transparent background, to use as images there.
 
 ---

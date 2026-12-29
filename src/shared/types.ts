@@ -3,6 +3,7 @@ import type { TableStyle } from './table-style'
 import type { PaperworkHeader } from './paperwork-header'
 import type { ChecklistStep } from './checklist'
 import type { Fps } from './timecode'
+import type { CompanionConnection, CompanionSend } from './companion-connections'
 export interface Subnet {
   id: number
   name: string
@@ -1356,6 +1357,14 @@ export interface VwDeviceManagerApi {
     update: (song: Song) => Promise<Song>
     remove: (id: number) => Promise<void>
     audio: (id: number) => Promise<ArrayBuffer>
+  }
+  /** Bitfocus Companion's connections (its REST API), from this computer. */
+  companion: {
+    /** the API key itself never leaves the main process */
+    getSettings: () => Promise<{ address: string; hasKey: boolean }>
+    /** saves the address and key (blank = keep the saved key), then lists Companion's connections */
+    check: (address: string, key: string) => Promise<CompanionConnection[]>
+    send: (item: CompanionSend) => Promise<void>
   }
   /** The ETC Eos console (OSC over TCP), from this computer. */
   eos: {

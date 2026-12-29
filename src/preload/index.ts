@@ -4,6 +4,7 @@ import type { PaperworkSource, PaperworkTemplate } from '../shared/paperwork'
 import type { TableStyle } from '../shared/table-style'
 import type { PaperworkHeader } from '../shared/paperwork-header'
 import type { ChecklistStep } from '../shared/checklist'
+import type { CompanionSend } from '../shared/companion-connections'
 import type {
   FixtureInput,
   FixtureType,
@@ -340,6 +341,11 @@ const api: VwDeviceManagerApi = {
       invoke('songs:audio', id).then((b: Uint8Array<ArrayBuffer>) =>
         b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
       )
+  },
+  companion: {
+    getSettings: () => invoke('companion:getSettings'),
+    check: (address: string, key: string) => invoke('companion:check', address, key),
+    send: (item: CompanionSend) => invoke('companion:send', item)
   },
   eos: {
     connect: (host: string) => invoke('eos:connect', host),

@@ -16,6 +16,9 @@ export interface Settings {
   /** switch logins stay on each computer: the library can sync through Dropbox */
   switchAdminPassword?: string
   snmpCommunity?: string
+  /** Bitfocus Companion's address and REST API key: a login, so it stays on this computer */
+  companionAddress?: string
+  companionApiKey?: string
   /** VectorLabel's watch folder (has Exports/ inside), per-machine; unset = ~/Documents/VectorLabel */
   vectorLabelFolder?: string
 }

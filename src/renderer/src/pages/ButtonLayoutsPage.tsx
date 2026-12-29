@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ButtonLayout, ImageFile } from '../../../shared/types'
 import { usedKeys } from '../../../shared/button-layout'
 import ButtonLayoutModal from '../components/ButtonLayoutModal'
+import CompanionConnectionsModal from '../components/CompanionConnectionsModal'
 import PageHeader from '../components/PageHeader'
 import { companionFiles } from '../lib/buttonArt'
 
@@ -9,6 +10,7 @@ import { companionFiles } from '../lib/buttonArt'
 function ButtonLayoutsPage(): React.JSX.Element {
   const [layouts, setLayouts] = useState<ButtonLayout[]>([])
   const [edit, setEdit] = useState<ButtonLayout | 'new' | null>(null)
+  const [connections, setConnections] = useState(false)
   const [note, setNote] = useState('')
 
   const load = useCallback((): void => {
@@ -33,6 +35,14 @@ function ButtonLayoutsPage(): React.JSX.Element {
         title="Button layouts"
         count={layouts.length}
         description="Design Stream Deck pages here, then import them into Bitfocus Companion 4.0 or newer. Bitfocus Buttons can’t import pages, so export pictures for it instead."
+        overflow={[
+          {
+            label: 'Send devices to Companion…',
+            title:
+              'Create Companion connections from this show’s devices, with their IPs filled in',
+            onClick: () => setConnections(true)
+          }
+        ]}
         secondary={
           <button
             className="btn"
@@ -84,6 +94,7 @@ function ButtonLayoutsPage(): React.JSX.Element {
           ))}
         </tbody>
       </table>
+      {connections && <CompanionConnectionsModal onClose={() => setConnections(false)} />}
       {edit && (
         <ButtonLayoutModal
           layout={edit === 'new' ? null : edit}
