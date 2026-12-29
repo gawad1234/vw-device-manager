@@ -5,7 +5,7 @@ import { generateSwitchConfig } from '../src/main/switch-config.ts'
 const OPTS = {
   baseTemplate: '{{VLANS}}\n{{USERS}}\n{{LAGS}}\n{{SYSNAME}}\n{{INTERFACES}}\n{{MGMT}}\n',
   adminUser: 'admin',
-  adminPassword: 'secret'
+  adminPassword: 'Secret123'
 }
 const subnet = (id: number, name: string, vlan: string | null, cidr: string): never =>
   ({ id, name, vlan, cidr, gateway: null, notes: null }) as never
@@ -33,7 +33,7 @@ test('a normal switch', () => {
   )
   assert.match(cfg, /^vlan 10,20$/m)
   assert.match(cfg, /^vlan name 10 "Dante"$/m)
-  assert.match(cfg, /username "admin" password secret level 15/)
+  assert.match(cfg, /^username "admin" password \$6\$[./\w]{16}\$[./\w]{86} encryption-type sha512 level 15 encrypted$/m)
   assert.match(cfg, /interface 1\/0\/2\n[^\n]*\nvlan pvid 20\nvlan participation exclude 1\nvlan participation include 10,20\nvlan tagging 10\n/)
   assert.match(cfg, /^ip management vlan 20 10\.0\.20\.5 255\.255\.255\.0$/m)
   assert.doesNotMatch(cfg, /CHECK/)
@@ -75,7 +75,9 @@ test('names and passwords can not break a CLI line', () => {
     adminPassword: 'p w'
   })
   assert.match(cfg, /^vlan name 10 "Dante Aexit"$/m)
-  assert.doesNotMatch(cfg, /username/)
+  // sent encrypted, so any character is safe on the line
+  assert.match(cfg, /^username "admin" password \$6\$\S+ encryption-type sha512 level 15 encrypted$/m)
+  assert.doesNotMatch(cfg, /p w/)
   assert.match(cfg, /! CHECK: The admin password/)
 })
 
@@ -166,4 +168,12 @@ test('no monitoring set up adds nothing', () => {
     monitoring: { ...MON, logServers: '', snmpCommunity: '' }
   })
   assert.doesNotMatch(cfg, /logging|snmp-server community|CHECK/)
+})
+
+test('sha512-crypt matches the reference vector', async () => {
+  const { sha512Crypt } = await import('../src/main/sha512-crypt.ts')
+  assert.equal(
+    sha512Crypt('Hello world!', 'saltstring'),
+    '$6$saltstring$svn8UoSVapNtMuq1ukKS4tPQd8iKwSMHWjl/O817G3uBnIFNjnQJuesI68u4OTLiBFdcbYEdFCoEOfaS35inz1'
+  )
 })

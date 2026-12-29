@@ -1,5 +1,7 @@
 import type { Device, Port, Subnet, SwitchMonitoring } from '../shared/types'
 import { ipInCidr, isValidIpv4, parseCidr } from '../shared/ip-utils'
+import { passwordProblem } from '../shared/switch-console'
+import { sha512Crypt } from './sha512-crypt'
 
 // Generates a NETGEAR M4350 (FASTPATH-style) CLI startup-config for a switch.
 // The house base config (QoS, class-maps, classofservice, spanning-tree, …) lives
@@ -246,11 +248,12 @@ export function generateSwitchConfig(
   const userLines: string[] = []
   if (opts.adminPassword) {
     const u = cliText(opts.adminUser) || 'admin'
-    if (/[\s"]/.test(opts.adminPassword)) {
-      notes.push('The admin password has a space or quote, which the CLI cannot take. Login not set.')
-    } else {
-      userLines.push(`username "${u}" password ${opts.adminPassword} level 15`)
-    }
+    // Firmware 14 takes only the encrypted form here (a plain password is "Command not found").
+    userLines.push(
+      `username "${u}" password ${sha512Crypt(opts.adminPassword)} encryption-type sha512 level 15 encrypted`
+    )
+    const problem = passwordProblem(opts.adminPassword)
+    if (problem) notes.push(`The admin password is weaker than an M4350 asks for. ${problem}`)
   }
 
   // {{LAGS}} (membership; `no port-channel auto` lives in the template)

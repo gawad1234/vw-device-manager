@@ -53,6 +53,7 @@ const HOST_ONLY = new Set([
   'labels:printCases',
   'projector:saveCommands',
   'configs:generate',
+  'switchConfig:generate', // has the admin password; the USB cable is on this computer anyway
   'configs:exportJson',
   'software:pickInstaller',
   'software:buildKit',

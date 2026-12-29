@@ -77,7 +77,11 @@ workspace context and the cross-machine handoff log — check those first.
     offset + printer nudge, printToPDF at the sheet's page size; test page; marks
     cables labeled. Element rendering is shared with case labels via
     `caselabels.ts` → `elementsHtml(elements, resolve, …)` + `AUTOFIT_SCRIPT`.
-  - `switch-config.ts` — NETGEAR M4350 config generator; `software-kit.ts` — the
+  - `switch-config.ts` — NETGEAR M4350 config generator. **Program over USB** (DeviceModal →
+    `SwitchConsoleModal`) types it into the switch's console via **Web Serial** in the renderer
+    (no native module; `index.ts` answers `select-serial-port` with a port-picker dialog) driven by
+    the pure `shared/switch-console.ts` (login/enable, prompt-wait per line, error stop, `write memory`;
+    tested against a fake console). `switchConfig:generate` is host-only (it carries the admin password); `software-kit.ts` — the
     install-kit `Install.ps1`/`Install.bat` generator (pure, tested);
     `vlan-script.ts` — Hyper-V VLAN script for the Configs tab.
   - `lightwright-sync.ts` — **live Vectorworks Spotlight sync for lighting**: stands in for
