@@ -108,15 +108,22 @@ test('client reads cues from a fake console', async () => {
   server.close()
 })
 
-test('connect gives up after 3 s when the console never answers', async () => {
+test('connect gives up after 3 s when the console never answers', async (t) => {
+  // A socket that never connects: real networks may refuse or answer an unused address.
+  t.mock.method(net, 'connect', () => new net.Socket())
+  const alive = setInterval(() => {}, 1000) // an unconnected socket doesn't keep Node running
+  t.after(() => clearInterval(alive))
   const client = new EosClient()
   const err = new Promise<string>((r) =>
     client.on('status', (s) => s.state === 'error' && r(s.error ?? ''))
   )
-  client.connect('10.255.255.1') // non-routable: SYN goes nowhere
+  const start = performance.now()
+  client.connect('10.255.255.1')
   const msg = await err
+  const waited = performance.now() - start
   client.disconnect()
   assert.equal(msg, 'No answer from the console at 10.255.255.1')
+  assert.ok(waited > 2900 && waited < 5000, `gave up after ${waited} ms`)
 })
 
 test('command-line cues have spaces around the list slash (Eos rejects "1/13")', () => {
